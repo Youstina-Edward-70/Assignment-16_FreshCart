@@ -1,0 +1,288 @@
+<section class="bg-surface-input py-10">
+  <div class="container px-4 sm:px-6 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm text-text-muted mb-5">
+      <a routerLink="/" class="hover:text-primary-600 transition-colors">Home</a>
+      <span>/</span>
+      <span class="font-semibold text-text-heading">My Orders</span>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div class="flex items-center gap-4">
+        <div
+          class="w-13 h-13 rounded-2xl bg-primary-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <i class="fa-solid fa-box text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-[32px] font-bold text-text-heading leading-tight">
+            My Orders
+          </h1>
+          <p class="text-xs sm:text-sm text-text-muted mt-1">
+            Track and manage your {{ ordersCount() }} orders
+          </p>
+        </div>
+      </div>
+
+      <a routerLink="/shop"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-primary-700 transition-colors self-start sm:self-auto">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span>Continue Shopping</span>
+      </a>
+    </div>
+
+    @if (orders().length > 0) {
+    <div class="space-y-6">
+      @for (order of orders(); track order._id) {
+      @let status = getOrderStatus(order);
+      @let expanded = isExpanded(order._id);
+      @let extraCount = getExtraProductsCount(order);
+      @let leadItem = getLeadProduct(order);
+      @let totalItems = getTotalItemsCount(order);
+      @let subtotal = getSubtotal(order);
+
+      <div class="rounded-2xl bg-surface transition-all overflow-hidden" [class]="
+              expanded
+                ? 'border border-primary-300 shadow-sm'
+                : 'border border-border shadow-2xs'
+            ">
+        <!-- Order Summary Header Row -->
+        <div class="p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+          [class]="expanded ? 'bg-primary-50/20' : 'bg-surface'">
+          <div class="flex items-center gap-5 min-w-0">
+            <!-- Product Thumbnail + Black Badge (+N) -->
+            <div class="relative shrink-0">
+              <div
+                class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-surface-input border border-border-soft flex items-center justify-center overflow-hidden p-2">
+                @if (leadItem?.product?.imageCover) {
+                <img [src]="leadItem!.product.imageCover" [alt]="leadItem!.product.title"
+                  class="w-full h-full object-contain mix-blend-multiply" />
+                } @else {
+                <i class="fa-solid fa-box text-3xl text-text-subtle"></i>
+                }
+              </div>
+
+              @if (extraCount > 0) {
+              <span
+                class="absolute -top-1.5 -inset-e-1.5 w-6 h-6 rounded-full bg-dark text-white text-xs font-bold flex items-center justify-center shadow-xs ring-2 ring-surface">
+                +{{ extraCount }}
+              </span>
+              }
+            </div>
+
+            <!-- Order Meta -->
+            <div class="min-w-0 space-y-2">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Status Pill -->
+                @if (status === 'Delivered') {
+                <span
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary-100 text-primary-700">
+                  <i class="fa-solid fa-circle-check text-[11px]"></i>
+                  Delivered
+                </span>
+                } @else if (status === 'On the way') {
+                <span
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-700">
+                  <i class="fa-solid fa-truck text-[11px]"></i>
+                  On the way
+                </span>
+                } @else {
+                <span
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                  <i class="fa-regular fa-clock text-[11px]"></i>
+                  Processing
+                </span>
+                }
+
+                <!-- Short Order ID -->
+                <span class="text-sm font-semibold text-text-muted">#</span>
+                <span class="text-lg sm:text-xl font-extrabold text-text-heading">
+                  {{ order.id }}
+                </span>
+              </div>
+
+              <!-- Date · Items Count · City -->
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-text-muted">
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-calendar-days text-xs"></i>
+                  {{ order.createdAt | date: 'MMM d, y' }}
+                </span>
+                <span>•</span>
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-box text-xs"></i>
+                  {{ totalItems }} {{ totalItems === 1 ? 'item' : 'items' }}
+                </span>
+                @if (order.shippingAddress?.city) {
+                <span>•</span>
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-location-dot text-xs"></i>
+                  {{ order.shippingAddress.city }}
+                </span>
+                }
+              </div>
+
+              <!-- Total Price -->
+              <div class="pt-1">
+                <span class="text-2xl sm:text-[26px] font-black text-text-heading">
+                  {{ order.totalOrderPrice }}
+                </span>
+                <span class="text-xs sm:text-sm font-semibold text-text-muted ms-1">EGP</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Side: Payment Icon + Details/Hide Button -->
+          <div class="flex sm:flex-col items-center sm:items-end justify-between gap-4">
+            @if (order.paymentMethodType === 'card') {
+            <span title="Paid by Card"
+              class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+              <i class="fa-regular fa-credit-card text-base"></i>
+            </span>
+            } @else {
+            <span title="Cash on Delivery"
+              class="w-10 h-10 rounded-xl bg-gray-100 text-text-body flex items-center justify-center">
+              <i class="fa-solid fa-money-bill text-base"></i>
+            </span>
+            }
+
+            <button type="button" (click)="toggleOrderDetails(order._id)"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer"
+              [class]="
+                    expanded
+                      ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-2xs'
+                      : 'bg-gray-100 text-text-heading hover:bg-gray-200'
+                  ">
+              <span>{{ expanded ? 'Hide' : 'Details' }}</span>
+              <i class="fa-solid text-xs" [class]="expanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Expandable Order Details -->
+        @if (expanded) {
+        <div class="px-6 sm:px-7 pb-7 pt-4 border-t border-border-soft space-y-6 bg-surface">
+          <!-- Order Items -->
+          <div class="space-y-3.5">
+            <div class="flex items-center gap-2.5 text-sm font-bold text-text-heading">
+              <span class="w-7 h-7 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-receipt"></i>
+              </span>
+              <span>Order Items</span>
+            </div>
+
+            <div class="space-y-3">
+              @for (item of order.cartItems; track item._id) {
+              <div
+                class="flex items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-surface-input border border-border-soft">
+                <div class="flex items-center gap-4 min-w-0">
+                  <div
+                    class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-surface border border-border-soft flex items-center justify-center shrink-0 overflow-hidden p-1.5">
+                    <img [src]="item.product?.imageCover" [alt]="item.product?.title"
+                      class="w-full h-full object-contain mix-blend-multiply" />
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm sm:text-base font-bold text-text-heading truncate">
+                      {{ item.product?.title }}
+                    </div>
+                    <div class="text-xs sm:text-sm text-text-muted mt-1">
+                      {{ item.count }} × {{ item.price }} EGP
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-end shrink-0">
+                  <div class="text-base sm:text-lg font-extrabold text-text-heading">
+                    {{ item.count * item.price }}
+                  </div>
+                  <div class="text-[11px] font-semibold text-text-muted uppercase">
+                    EGP
+                  </div>
+                </div>
+              </div>
+              }
+            </div>
+          </div>
+
+          <!-- Delivery Address + Order Summary -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Delivery Address -->
+            <div class="p-5 sm:p-6 rounded-2xl border border-border bg-surface space-y-2.5">
+              <div class="flex items-center gap-2.5 text-sm font-bold text-text-heading">
+                <span class="w-7 h-7 rounded-lg bg-sky-50 text-info flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-location-dot"></i>
+                </span>
+                <span>Delivery Address</span>
+              </div>
+
+              <div class="text-base font-bold text-text-heading pt-1.5">
+                {{ order.shippingAddress?.city }}
+              </div>
+              <p class="text-xs sm:text-sm text-text-body leading-relaxed">
+                {{ order.shippingAddress?.details }}
+              </p>
+              @if (order.shippingAddress?.phone) {
+              <div class="flex items-center gap-2 text-xs sm:text-sm text-text-muted pt-1.5">
+                <i class="fa-solid fa-phone text-xs"></i>
+                <span>{{ order.shippingAddress.phone }}</span>
+              </div>
+              }
+            </div>
+
+            <!-- Order Summary Box -->
+            <div class="p-5 sm:p-6 rounded-2xl border space-y-3" [class]="
+                      status === 'Delivered'
+                        ? 'bg-sky-50/70 border-sky-100'
+                        : 'bg-amber-50/75 border-amber-100'
+                    ">
+              <div class="flex items-center gap-2.5 text-sm font-bold text-text-heading">
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs"
+                  [class]="status === 'Delivered' ? 'bg-info' : 'bg-warning'">
+                  <i class="fa-solid" [class]="status === 'Delivered' ? 'fa-truck' : 'fa-clock'"></i>
+                </span>
+                <span>Order Summary</span>
+              </div>
+
+              <div class="flex justify-between items-center text-xs sm:text-sm text-text-body pt-1.5">
+                <span>Subtotal</span>
+                <span class="font-semibold text-text-heading">{{ subtotal }} EGP</span>
+              </div>
+
+              <div class="flex justify-between items-center text-xs sm:text-sm text-text-body">
+                <span>Shipping</span>
+                <span class="font-semibold text-text-heading">
+                  {{ order.shippingPrice === 0 ? 'Free' : order.shippingPrice + ' EGP' }}
+                </span>
+              </div>
+
+              <div class="flex justify-between items-baseline border-t pt-3 mt-1"
+                [class]="status === 'Delivered' ? 'border-sky-200/70' : 'border-amber-200/70'">
+                <span class="text-sm sm:text-base font-bold text-text-heading">Total</span>
+                <span class="text-lg sm:text-xl font-black text-text-heading">
+                  {{ order.totalOrderPrice }} EGP
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+      }
+    </div>
+    } @else {
+    <!-- Empty Orders State -->
+    <div class="text-center px-4 py-16 rounded-2xl bg-surface border border-border max-w-6xl mx-auto">
+      <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-primary-50 mb-5">
+        <i class="fa-solid fa-box-open text-3xl text-primary-600"></i>
+      </div>
+      <h2 class="text-xl font-bold text-text-heading mb-2">No orders yet</h2>
+      <p class="text-sm text-text-muted mb-6">
+        Once you place an order, you'll be able to track its status and details here.
+      </p>
+      <a routerLink="/shop"
+        class="inline-flex items-center justify-center rounded-xl bg-primary-600 px-6 py-3 text-sm font-semibold text-white hover:bg-primary-700 transition-colors">
+        Start Shopping
+      </a>
+    </div>
+    }
+  </div>
+</section>

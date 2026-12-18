@@ -1,0 +1,52 @@
+.item {
+  background-image:
+    linear-gradient(to right, #00c758e6, #05df7280), url('/assets/home-slider.png');
+  background-size: cover;
+  background-position: center;
+}
+
+.hero-swiper {
+  --swiper-navigation-size: 52px;
+  --swiper-navigation-sides-offset: 18px;
+  --swiper-navigation-color: var(--color-primary-600);
+  --swiper-pagination-bottom: 20px;
+}
+
+.hero-swiper::part(button-prev),
+.hero-swiper::part(button-next) {
+  box-sizing: border-box;
+  padding: 18px;
+  background-color: #fff;
+  border-radius: 50%;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  transition: all 0.3s;
+}
+
+.hero-swiper::part(button-prev):hover,
+.hero-swiper::part(button-next):hover {
+  transform: scale(1.06);
+}
+
+.hero-swiper::part(bullet),
+.hero-swiper::part(bullet-active) {
+  width: 10px;
+  height: 10px;
+  margin: 0 4px;
+  opacity: 0.5;
+  background: #fff;
+  border-radius: 999px;
+  transition: all .3s;
+}
+
+.hero-swiper::part(bullet-active) {
+  width: 36px;
+  opacity: 1;
+}
+
+@media (max-width: 1024px) {
+
+  .hero-swiper::part(button-prev),
+  .hero-swiper::part(button-next) {
+    display: none;
+  }
+}

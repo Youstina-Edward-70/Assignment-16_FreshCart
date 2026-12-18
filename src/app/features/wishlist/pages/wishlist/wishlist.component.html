@@ -1,0 +1,168 @@
+<section class="min-h-[70vh] bg-surface-input py-8 md:py-14">
+  <div class="container px-6 md:px-10">
+    @if (isLoading() || wishlistProducts().length > 0) {
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="mb-4">
+      <ol class="flex items-center gap-2.5 text-sm text-text-muted">
+        <li>
+          <a routerLink="/" class="transition-colors hover:text-primary-600">Home</a>
+        </li>
+        <li class="text-text-subtle select-none" aria-hidden="true">/</li>
+        <li class="font-medium text-text-heading" aria-current="page">Wishlist</li>
+      </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="mb-9 flex items-center gap-4">
+      <div class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-error">
+        <i class="fa-solid fa-heart text-2xl" aria-hidden="true"></i>
+      </div>
+      <div>
+        <h1 class="text-2xl font-bold leading-tight text-text-heading md:text-3xl">My Wishlist</h1>
+        <p class="mt-1 text-sm text-text-muted">
+          @if (isLoading()) {
+          <span>Loading saved items...</span>
+          } @else {
+          <span>
+            {{ wishlistProducts().length }}
+            {{ wishlistProducts().length === 1 ? 'item' : 'items' }} saved
+          </span>
+          }
+        </p>
+      </div>
+    </div>
+    }
+
+    <!-- Guest Sync Reminder Banner -->
+    @if (!isLogged() && !bannerDismissed() && !isLoading() && wishlistProducts().length > 0) {
+    <div role="status"
+      class="mb-8 flex flex-col items-start justify-between gap-5 rounded-2xl border border-primary-200 bg-primary-50/80 p-5 sm:flex-row sm:items-center md:px-7 md:py-5">
+      <div class="flex items-start gap-4 sm:items-center">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-600">
+          <i class="fa-solid fa-cloud-arrow-up text-base" aria-hidden="true"></i>
+        </span>
+        <div class="space-y-0.5">
+          <p class="text-base font-semibold text-text-heading">
+            Your wishlist is saved locally on this browser
+          </p>
+          <p class="text-sm text-text-body">
+            Sign in to save your favorite products to your account and sync them across devices.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 self-end sm:self-center">
+        <a routerLink="/login"
+          class="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700">
+          <i class="fa-regular fa-user text-xs" aria-hidden="true"></i>
+          <span>Sign In</span>
+        </a>
+        <button type="button" (click)="dismissBanner()" aria-label="Dismiss reminder"
+          class="flex size-9 cursor-pointer items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-primary-100 hover:text-text-heading">
+          <i class="fa-solid fa-xmark text-base" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+    }
+
+    <!-- Skeleton Loading State -->
+    @if (isLoading()) {
+    <div class="overflow-hidden rounded-2xl border border-border bg-surface" aria-busy="true"
+      aria-label="Loading wishlist">
+      <div
+        class="hidden border-b border-border bg-surface-input px-7 py-4 text-sm font-medium text-text-muted md:grid md:grid-cols-[minmax(0,2.5fr)_1fr_1fr_1.1fr]">
+        <span>Product</span>
+        <span class="text-center">Price</span>
+        <span class="text-center">Status</span>
+        <span class="text-center">Actions</span>
+      </div>
+
+      <div class="divide-y divide-border-soft">
+        @for (item of skeletonPlaceholders; track item) {
+        <div
+          class="hidden animate-pulse items-center gap-5 px-7 py-6 md:grid md:grid-cols-[minmax(0,2.5fr)_1fr_1fr_1.1fr]">
+          <div class="flex items-center gap-5">
+            <div class="size-20 shrink-0 rounded-xl bg-gray-100"></div>
+            <div class="flex-1 space-y-2.5">
+              <div class="h-5 w-3/4 rounded bg-gray-200"></div>
+              <div class="h-4 w-28 rounded bg-gray-100"></div>
+            </div>
+          </div>
+          <div class="mx-auto h-5 w-24 rounded bg-gray-200"></div>
+          <div class="mx-auto h-7 w-24 rounded-full bg-gray-100"></div>
+          <div class="flex items-center justify-center gap-3">
+            <div class="h-10 w-32 rounded-xl bg-gray-200"></div>
+            <div class="size-10 rounded-xl bg-gray-100"></div>
+          </div>
+        </div>
+
+        <div class="animate-pulse space-y-4 p-5 md:hidden">
+          <div class="flex items-center gap-4">
+            <div class="size-20 shrink-0 rounded-xl bg-gray-100"></div>
+            <div class="flex-1 space-y-2.5">
+              <div class="h-5 w-4/5 rounded bg-gray-200"></div>
+              <div class="h-4 w-28 rounded bg-gray-100"></div>
+            </div>
+          </div>
+          <div class="h-5 w-32 rounded bg-gray-100"></div>
+          <div class="h-6 w-28 rounded-full bg-gray-100"></div>
+          <div class="flex items-center gap-3">
+            <div class="h-11 flex-1 rounded-xl bg-gray-200"></div>
+            <div class="size-11 rounded-xl bg-gray-100"></div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    } @else {
+    @if (wishlistProducts().length > 0) {
+    <!-- Main Wishlist White Card -->
+    <div class="overflow-hidden rounded-2xl border border-border bg-surface">
+      <!-- Table Header (>= 768px) -->
+      <div
+        class="hidden border-b border-border bg-surface-input px-7 py-4 text-sm font-medium text-text-muted md:grid md:grid-cols-[minmax(0,2.5fr)_1fr_1fr_1.1fr]">
+        <span>Product</span>
+        <span class="text-center">Price</span>
+        <span class="text-center">Status</span>
+        <span class="text-center">Actions</span>
+      </div>
+
+      <!-- Wishlist Items -->
+      <div class="divide-y divide-border-soft">
+        @for (product of wishlistProducts(); track product._id) {
+        <app-wishlist-item [product]="product" [isRemoving]="isRemoving(product._id)" (addToCart)="addToCart($event)"
+          (remove)="removeFromWishlist($event)" />
+        }
+      </div>
+    </div>
+
+    <!-- Bottom Continue Shopping Link -->
+    <div class="mt-8">
+      <a routerLink="/shop"
+        class="inline-flex items-center gap-2.5 text-sm font-medium text-text-muted transition-colors hover:text-primary-600">
+        <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+        <span>Continue Shopping</span>
+      </a>
+    </div>
+    } @else {
+    <!-- Empty Wishlist State -->
+    <div class="mx-auto flex max-w-lg flex-col items-center px-6 py-20 text-center md:py-28">
+      <div class="mb-6 flex size-20 items-center justify-center rounded-2xl bg-border-soft text-text-subtle">
+        <i class="fa-regular fa-heart text-3xl" aria-hidden="true"></i>
+      </div>
+
+      <h1 class="mb-2 text-2xl font-bold text-text-heading">Your wishlist is empty</h1>
+      <p class="mb-8 text-sm md:text-base text-text-muted">
+        Browse products and save your favorites here.
+      </p>
+
+      <a routerLink="/shop"
+        class="inline-flex min-w-72 items-center justify-center gap-2.5 rounded-xl bg-primary-600 px-9 py-3.5 text-base font-semibold text-white transition-colors hover:bg-primary-700">
+        <span>Browse Products</span>
+        <i class="fa-solid fa-arrow-right text-sm" aria-hidden="true"></i>
+      </a>
+    </div>
+    }
+    }
+  </div>
+</section>

@@ -1,0 +1,197 @@
+<section class="space-y-8">
+  <div>
+    <h2 class="text-2xl sm:text-3xl font-bold text-text-heading">Account Settings</h2>
+    <p class="text-sm sm:text-base text-text-muted mt-1">
+      Update your profile information and change your password
+    </p>
+  </div>
+
+  <!-- Profile Information Card -->
+  <div class="bg-surface rounded-2xl border border-border p-7 sm:p-8 shadow-2xs">
+    <div class="flex items-center gap-4 mb-7">
+      <div class="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-user text-xl"></i>
+      </div>
+      <div>
+        <h3 class="text-lg sm:text-xl font-bold text-text-heading">
+          Profile Information
+        </h3>
+        <p class="text-xs sm:text-sm text-text-muted mt-0.5">Update your personal details</p>
+      </div>
+    </div>
+
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfileInfo()" class="space-y-5">
+      @let nameControl = profileForm.controls.name;
+      @let emailControl = profileForm.controls.email;
+      @let phoneControl = profileForm.controls.phone;
+
+      <div>
+        <label class="block text-sm font-bold text-text-heading mb-2">
+          Full Name
+        </label>
+        <input type="text" formControlName="name" placeholder="Enter your name"
+          class="w-full rounded-xl border border-border bg-surface px-4 py-3.5 text-sm sm:text-base text-text-heading focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-hidden" />
+        @if (nameControl.touched && nameControl.invalid) {
+        @if (nameControl.hasError('required')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Full name is required.</p>
+        } @else if (nameControl.hasError('minlength')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Please write at least 2 characters.</p>
+        }
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-text-heading mb-2">
+          Email Address
+        </label>
+        <input type="email" formControlName="email" placeholder="Enter your email"
+          class="w-full rounded-xl border border-border bg-surface px-4 py-3.5 text-sm sm:text-base text-text-heading focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-hidden" />
+        @if (emailControl.touched && emailControl.invalid) {
+        @if (emailControl.hasError('required')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Email address is required.</p>
+        } @else if (emailControl.hasError('email')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Please enter a valid email address.</p>
+        }
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-text-heading mb-2">
+          Phone Number
+        </label>
+        <input type="tel" formControlName="phone" placeholder="01xxxxxxxxx"
+          class="w-full rounded-xl border border-border bg-surface px-4 py-3.5 text-sm sm:text-base text-text-heading focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-hidden" />
+        @if (phoneControl.touched && phoneControl.invalid) {
+        @if (phoneControl.hasError('required')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Phone number is required.</p>
+        } @else if (phoneControl.hasError('pattern')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Enter a valid Egyptian mobile number (e.g. 01012345678).</p>
+        }
+        }
+      </div>
+
+      <div class="pt-3">
+        <button type="submit" [disabled]="isSavingProfile()"
+          class="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white text-sm sm:text-base font-bold shadow-xs transition-all cursor-pointer">
+          <i class="fa-regular fa-floppy-disk"></i>
+          <span>Save Changes</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Account Information Footer -->
+    <div class="mt-8 pt-7 border-t border-border-soft space-y-3.5">
+      <div class="text-sm font-bold text-text-heading">Account Information</div>
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-text-muted">User ID</span>
+        <span class="font-mono text-xs sm:text-sm text-text-body">{{ currentUser()?.id }}</span>
+      </div>
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-text-muted">Role</span>
+        <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-primary-50 text-primary-700">
+          {{ currentUser()?.role }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Card -->
+  <div class="bg-surface rounded-2xl border border-border p-7 sm:p-8 shadow-2xs">
+    <div class="flex items-center gap-4 mb-7">
+      <div class="w-12 h-12 rounded-xl bg-amber-50 text-warning flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-lock text-xl"></i>
+      </div>
+      <div>
+        <h3 class="text-lg sm:text-xl font-bold text-text-heading">Change Password</h3>
+        <p class="text-xs sm:text-sm text-text-muted mt-0.5">Update your account password</p>
+      </div>
+    </div>
+
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="space-y-5">
+      @let currentPasswordControl = passwordForm.controls.currentPassword;
+      @let passwordControl = passwordForm.controls.password;
+      @let rePasswordControl = passwordForm.controls.rePassword;
+
+      <div>
+        <label class="block text-sm font-bold text-text-heading mb-2">
+          Current Password
+        </label>
+        <div class="relative">
+          <input [type]="showCurrentPassword() ? 'text' : 'password'" formControlName="currentPassword"
+            placeholder="Enter your current password"
+            class="w-full rounded-xl border border-border bg-surface px-4 py-3.5 pe-12 text-sm sm:text-base text-text-heading focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-hidden" />
+          <button type="button" (click)="showCurrentPassword.set(!showCurrentPassword())"
+            class="absolute inset-y-0 inset-e-0 px-4 text-text-subtle hover:text-text-body cursor-pointer">
+            <i class="fa-regular" [class]="showCurrentPassword() ? 'fa-eye-slash' : 'fa-eye'"></i>
+          </button>
+        </div>
+        @if (currentPasswordControl.touched && currentPasswordControl.invalid) {
+        @if (currentPasswordControl.hasError('required')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Current password is required.</p>
+        } @else if (currentPasswordControl.hasError('pattern')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">
+          Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character.
+        </p>
+        }
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-text-heading mb-2">
+          New Password
+        </label>
+        <div class="relative">
+          <input [type]="showNewPassword() ? 'text' : 'password'" formControlName="password"
+            placeholder="Enter your new password"
+            class="w-full rounded-xl border border-border bg-surface px-4 py-3.5 pe-12 text-sm sm:text-base text-text-heading focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-hidden" />
+          <button type="button" (click)="showNewPassword.set(!showNewPassword())"
+            class="absolute inset-y-0 inset-e-0 px-4 text-text-subtle hover:text-text-body cursor-pointer">
+            <i class="fa-regular" [class]="showNewPassword() ? 'fa-eye-slash' : 'fa-eye'"></i>
+          </button>
+        </div>
+        <p class="text-xs text-text-muted mt-1.5">
+          At least 8 characters with uppercase, lowercase, number, and symbol
+        </p>
+        @if (passwordControl.touched && passwordControl.invalid) {
+        @if (passwordControl.hasError('required')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">New password is required.</p>
+        } @else if (passwordControl.hasError('pattern')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">
+          Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character.
+        </p>
+        }
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-text-heading mb-2">
+          Confirm New Password
+        </label>
+        <div class="relative">
+          <input [type]="showConfirmPassword() ? 'text' : 'password'" formControlName="rePassword"
+            placeholder="Confirm your new password"
+            class="w-full rounded-xl border border-border bg-surface px-4 py-3.5 pe-12 text-sm sm:text-base text-text-heading focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-hidden" />
+          <button type="button" (click)="showConfirmPassword.set(!showConfirmPassword())"
+            class="absolute inset-y-0 inset-e-0 px-4 text-text-subtle hover:text-text-body cursor-pointer">
+            <i class="fa-regular" [class]="showConfirmPassword() ? 'fa-eye-slash' : 'fa-eye'"></i>
+          </button>
+        </div>
+        @if (rePasswordControl.touched && (rePasswordControl.invalid || passwordForm.hasError('mismatch'))) {
+        @if (rePasswordControl.hasError('required')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Please confirm your new password.</p>
+        } @else if (passwordForm.hasError('mismatch')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Passwords do not match.</p>
+        }
+        }
+      </div>
+
+      <div class="pt-3">
+        <button type="submit" [disabled]="isChangingPassword()"
+          class="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-sm sm:text-base font-bold shadow-xs transition-all cursor-pointer">
+          <i class="fa-solid fa-lock text-xs sm:text-sm"></i>
+          <span>Change Password</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

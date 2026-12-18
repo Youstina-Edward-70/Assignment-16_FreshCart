@@ -1,0 +1,333 @@
+@let item = product();
+
+<div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+  <!-- Tabs Header -->
+  <div role="tablist" aria-label="Product information tabs"
+    class="flex flex-nowrap items-center border-b border-gray-200 bg-gray-50/50 overflow-x-auto scrollbar-none">
+    <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'details'" (click)="setTab('details')"
+      class="shrink-0 inline-flex items-center gap-2.5 px-5 sm:px-7 py-4 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer"
+      [class]="
+        activeTab() === 'details'
+          ? 'border-primary-600 text-primary-600 bg-white'
+          : 'border-transparent text-gray-600 hover:text-slate-900 hover:border-gray-300'
+      ">
+      <i class="fa-solid fa-box text-xs"></i>
+      <span>Product Details</span>
+    </button>
+
+    <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'reviews'" (click)="setTab('reviews')"
+      class="shrink-0 inline-flex items-center gap-2.5 px-5 sm:px-7 py-4 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer"
+      [class]="
+        activeTab() === 'reviews'
+          ? 'border-primary-600 text-primary-600 bg-white'
+          : 'border-transparent text-gray-600 hover:text-slate-900 hover:border-gray-300'
+      ">
+      <i class="fa-solid fa-star text-xs"></i>
+      <span>Reviews ({{ item.ratingsQuantity }})</span>
+    </button>
+
+    <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'shipping'" (click)="setTab('shipping')"
+      class="shrink-0 inline-flex items-center gap-2.5 px-5 sm:px-7 py-4 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer"
+      [class]="
+        activeTab() === 'shipping'
+          ? 'border-primary-600 text-primary-600 bg-white'
+          : 'border-transparent text-gray-600 hover:text-slate-900 hover:border-gray-300'
+      ">
+      <i class="fa-solid fa-truck-fast text-xs"></i>
+      <span>Shipping &amp; Returns</span>
+    </button>
+  </div>
+
+  <!-- Tab Panels -->
+  <div class="p-5 sm:p-8">
+    @switch (activeTab()) {
+    <!-- 1. Product Details -->
+    @case ('details') {
+    <div class="space-y-6">
+      <div class="space-y-2">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">About this Product</h2>
+        <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+          {{ item.description }}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+        <!-- Left: Product Information -->
+        <div class="bg-gray-50/70 border border-gray-100 rounded-2xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-base font-bold text-slate-900">Product Information</h3>
+
+          <div class="text-sm space-y-3">
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-gray-500">Category</span>
+              <span class="font-semibold text-slate-900 text-right">
+                {{ item.category?.name || '-' }}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-gray-500">Subcategory</span>
+              <span class="font-semibold text-slate-900 text-right">
+                {{ item.subcategory?.[0]?.name || '-' }}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-gray-500">Brand</span>
+              <span class="font-semibold text-slate-900 text-right">
+                {{ item.brand?.name || '-' }}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-gray-500">Items Sold</span>
+              <span class="font-semibold text-slate-900 text-right">
+                {{ item.sold }}+ sold
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Fixed Key Features -->
+        <div class="bg-gray-50/70 border border-gray-100 rounded-2xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-base font-bold text-slate-900">Key Features</h3>
+
+          <ul class="space-y-3">
+            @for (feature of keyFeatures; track feature) {
+            <li class="flex items-center gap-3 text-sm text-gray-700">
+              <i class="fa-solid fa-check text-primary-600 text-xs shrink-0"></i>
+              <span>{{ feature }}</span>
+            </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+    }
+
+    <!-- 2. Reviews -->
+    @case ('reviews') {
+    <div class="space-y-8">
+      <!-- Overall Rating Summary -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-gray-100">
+        <div class="space-y-1.5">
+          <div class="text-4xl font-extrabold text-slate-900">
+            {{ item.ratingsAverage | number: '1.1-1' }}
+          </div>
+          <app-rating-stars [rating]="item.ratingsAverage" [quantity]="item.ratingsQuantity" />
+          <p class="text-xs sm:text-sm text-gray-500">
+            Based on {{ item.ratingsQuantity }} reviews
+          </p>
+        </div>
+
+        @if (reviews().length > 0 && !isFormOpen() && !hasUserReview()) {
+        <button type="button" (click)="openCreateReview()"
+          class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors cursor-pointer">
+          <i class="fa-solid fa-pen-to-square text-xs"></i>
+          <span>Write a Review</span>
+        </button>
+        }
+      </div>
+
+      <!-- Create / Edit Review Form (opens when clicking Write a Review or Edit) -->
+      @if (isFormOpen()) {
+      <form [formGroup]="reviewForm" (ngSubmit)="submitReview()"
+        class="bg-gray-50 border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900">
+            {{ editingReviewId() ? 'Edit Your Review' : 'Write a Review' }}
+          </h3>
+        </div>
+
+        <!-- Interactive Star Rating -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-gray-700">Your Rating</label>
+          <div class="flex items-center gap-1">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+            <button type="button" (click)="setRatingValue(star)" [attr.aria-label]="'Rate ' + star + ' out of 5'"
+              class="p-1 text-lg transition-transform hover:scale-110 cursor-pointer">
+              <i class="fa-star" [class]="
+                          star <= reviewForm.controls.rating.value
+                            ? 'fa-solid text-amber-400'
+                            : 'fa-regular text-gray-300'
+                        "></i>
+            </button>
+            }
+            <span class="ml-2 text-xs font-semibold text-gray-600">
+              ({{ reviewForm.controls.rating.value }} / 5)
+            </span>
+          </div>
+        </div>
+
+        <!-- Review Textarea -->
+        <div class="space-y-1.5">
+          <label for="reviewText" class="block text-xs font-semibold text-gray-700">
+            Your Review
+          </label>
+          <textarea id="reviewText" rows="3" formControlName="review"
+            placeholder="Share your experience with this product..."
+            class="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-gray-400 focus:border-primary-600 focus:outline-none"></textarea>
+          @if (reviewForm.controls.review.touched && reviewForm.controls.review.invalid) {
+          <p class="text-xs text-red-600">Please write at least 3 characters.</p>
+          }
+        </div>
+
+        <div class="flex items-center justify-end gap-3">
+          <button type="button" (click)="cancelReviewForm()"
+            class="px-4 py-2 rounded-[0.5rem] border border-gray-200 bg-white text-xs sm:text-sm font-semibold text-gray-700 hover:bg-gray-100 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" [disabled]="isSubmittingReview()"
+            class="px-5 py-2 rounded-[0.5rem] bg-primary-600 hover:bg-primary-700 disabled:bg-gray-300 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+            {{
+            isSubmittingReview()
+            ? 'Saving...'
+            : editingReviewId()
+            ? 'Update Review'
+            : 'Submit Review'
+            }}
+          </button>
+        </div>
+      </form>
+      }
+
+      <!-- Reviews List or Empty State -->
+      @if (isLoadingReviews()) {
+      <div class="py-10 text-center text-sm text-gray-500">Loading reviews...</div>
+      } @else if (reviews().length > 0) {
+      <div class="space-y-4 max-h-80 overflow-auto scrollbar-none">
+        @for (rev of reviews(); track rev._id) {
+        <article class="border border-gray-100 bg-gray-50/50 rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-slate-900">
+                  {{ (rev.user?.name | titlecase) || 'Customer' }}
+                </span>
+                @if (isOwner(rev)) {
+                <span class="text-[11px] font-semibold bg-primary-50 text-primary-700 px-2 py-0.5 rounded-full">
+                  You
+                </span>
+                }
+              </div>
+
+              <div class="flex items-center gap-0.5">
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                <i class="fa-star text-xs" [class]="
+                              star <= rev.rating
+                                ? 'fa-solid text-amber-400'
+                                : 'fa-regular text-gray-300'
+                            "></i>
+                }
+                <span class="ml-1 text-xs font-semibold text-gray-500">
+                  ({{ rev.rating }})
+                </span>
+              </div>
+            </div>
+
+            @if (isOwner(rev)) {
+            <div class="flex items-center gap-2">
+              <button type="button" (click)="startEditReview(rev)" aria-label="Edit review"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:bg-gray-200/70 transition-colors cursor-pointer">
+                <i class="fa-solid fa-pen mr-1"></i>
+                Edit
+              </button>
+              <button type="button" (click)="deleteReview(rev._id)" aria-label="Delete review"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer">
+                <i class="fa-solid fa-trash mr-1"></i>
+                Delete
+              </button>
+            </div>
+            }
+          </div>
+
+          <p class="text-sm text-gray-700 leading-relaxed">
+            {{ rev.review }}
+          </p>
+        </article>
+        }
+      </div>
+      } @else {
+      <!-- Empty State matching screenshot -->
+      <div class="py-8 flex flex-col items-center justify-center text-center space-y-3">
+        <i class="fa-solid fa-star text-5xl text-slate-200"></i>
+        <p class="text-sm sm:text-base text-gray-500">
+          Customer reviews will be displayed here.
+        </p>
+        @if (!isFormOpen()) {
+        <button type="button" (click)="openCreateReview()"
+          class="text-sm font-semibold text-primary-600 hover:text-primary-700 hover:underline cursor-pointer">
+          Write a Review
+        </button>
+        }
+      </div>
+      }
+    </div>
+    }
+
+    <!-- 3. Shipping & Returns (Fixed content) -->
+    @case ('shipping') {
+    <div class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Shipping Information -->
+        <div class="bg-primary-50/60 border border-primary-100/80 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-primary-600 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-truck-fast text-sm"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">
+              Shipping Information
+            </h3>
+          </div>
+
+          <ul class="space-y-3">
+            @for (point of shippingPoints; track point) {
+            <li class="flex items-center gap-3 text-sm text-gray-700">
+              <i class="fa-solid fa-check text-primary-600 text-xs shrink-0"></i>
+              <span>{{ point }}</span>
+            </li>
+            }
+          </ul>
+        </div>
+
+        <!-- Returns & Refunds -->
+        <div class="bg-primary-50/60 border border-primary-100/80 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-primary-600 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-rotate-left text-sm"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">
+              Returns &amp; Refunds
+            </h3>
+          </div>
+
+          <ul class="space-y-3">
+            @for (point of returnsPoints; track point) {
+            <li class="flex items-center gap-3 text-sm text-gray-700">
+              <i class="fa-solid fa-check text-primary-600 text-xs shrink-0"></i>
+              <span>{{ point }}</span>
+            </li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <!-- Buyer Protection Guarantee -->
+      <div class="bg-gray-50 border border-gray-100 rounded-2xl p-5 sm:p-6 flex items-start sm:items-center gap-4">
+        <div class="w-11 h-11 rounded-full bg-gray-200/80 text-slate-700 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-shield-halved text-base"></i>
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">
+            Buyer Protection Guarantee
+          </h3>
+          <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+            Get a full refund if your order doesn't arrive or isn't as described. We ensure your shopping experience is
+            safe and secure.
+          </p>
+        </div>
+      </div>
+    </div>
+    }
+    }
+  </div>
+</div>

@@ -1,0 +1,39 @@
+@theme {
+  /* Primary colors */
+  --color-primary-50: #F0FDF4;
+  --color-primary-100: #DCFCE7;
+  --color-primary-200: #BBF7D0;
+  --color-primary-300: #86EFAC;
+  --color-primary-400: #4ADE80;
+  --color-primary-500: #22C55E;
+  --color-primary-600: #16A34A;
+  --color-primary-700: #15803D;
+  --color-primary-800: #14532D;
+  --color-primary-900: #134E28;
+  --color-primary-950: #052F21;
+
+  /* Semantic colors */
+  --color-success: #22C55E;
+  --color-danger: #fb2c36;
+  --color-error: #EF4444;
+  --color-info: #3B82F6;
+  --color-warning: #F59E0B;
+
+  /* Text colors */
+  --color-dark: #21313c;
+  --color-text-heading: #1e2939;
+  --color-text-nav: #364153;
+  --color-text-body: #4a5565;
+  --color-text-muted: #6a7282;
+  --color-text-subtle: #99a1af;
+
+  /* Surfaces & Borders colors */
+  --color-surface: #ffffff;
+  --color-surface-input: #fbfcfd;
+  --color-border: #e5e7eb;
+  --color-border-soft: #f3f4f6;
+
+  /* Shadows */
+  --shadow-navbar: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-dropdown: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}

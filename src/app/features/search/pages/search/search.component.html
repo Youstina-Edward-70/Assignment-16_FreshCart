@@ -1,0 +1,359 @@
+@let filteredProducts = products() | productSearch : searchQuery();
+@let totalPages = getTotalPages(filteredProducts.length);
+@let safePage = getSafePage(totalPages);
+@let paginatedProducts = getPaginatedProducts(filteredProducts, safePage);
+@let pages = getPagesArray(totalPages);
+
+<section class="min-h-[70vh] bg-surface-input py-6 md:py-8">
+  <div class="container px-8">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="mb-3">
+      <ol class="inline-flex items-center gap-2 text-sm text-text-muted">
+        <li>
+          <a routerLink="/" class="transition-colors hover:text-primary-600">Home</a>
+        </li>
+        <li class="text-text-subtle select-none" aria-hidden="true">/</li>
+        <li class=" text-text-heading" aria-current="page">Search Results</li>
+      </ol>
+    </nav>
+
+    <!-- Search Input -->
+    <form role="search" (submit)="onSearchSubmit($event)" class="mb-7 max-w-2xl">
+      <label for="page-search-input" class="sr-only">Search for products</label>
+      <div
+        class="relative flex items-center rounded-xl border border-border bg-surface px-4 py-3 transition-colors focus-within:border-primary-500/20">
+        <i class="fa-solid fa-magnifying-glass me-3 text-lg text-text-subtle" aria-hidden="true"></i>
+        <input id="page-search-input" type="search" [value]="searchInput()"
+          (input)="onSearchInput($any($event.target).value)" placeholder="Search for products..."
+          class="w-full bg-transparent p-0 text-lg text-text-heading placeholder:text-text-subtle border-0 outline-none focus:outline-none focus:ring-0" />
+        @if (searchInput().length > 0) {
+        <button type="button" (click)="clearSearchQuery()" aria-label="Clear search text"
+          class="ms-2 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-text-subtle transition-colors hover:bg-border-soft hover:text-text-heading">
+          <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+        </button>
+        }
+      </div>
+    </form>
+
+    <!-- Main Layout: Sidebar -->
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <!-- Desktop Sidebar Filters -->
+      <aside aria-label="Product filters"
+        class="sticky top-24 hidden w-64 shrink-0 rounded-2xl border border-border-soft bg-surface p-5 lg:block">
+        <ng-container *ngTemplateOutlet="filtersTemplate" />
+      </aside>
+
+      <!-- Results Column -->
+      <div class="min-w-0 flex-1">
+        <!-- Controls Bar: Filters Button -->
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <!-- Mobile & Tablet Filters Drawer Button -->
+            <button type="button" (click)="openMobileFilters()"
+              class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 text-sm  text-text-heading transition-colors hover:border-primary-600 hover:text-primary-600 lg:hidden">
+              <i class="fa-solid fa-sliders text-xs" aria-hidden="true"></i>
+              <span>Filters</span>
+            </button>
+
+            <!-- Grid / List View Switcher -->
+            <div role="group" aria-label="View mode"
+              class="inline-flex items-center gap-1 rounded border border-border bg-surface p-1">
+              <button type="button" (click)="setViewMode('grid')" [attr.aria-pressed]="viewMode() === 'grid'"
+                aria-label="Grid view"
+                class="flex size-9 cursor-pointer items-center justify-center rounded-md text-sm transition-colors"
+                [class.bg-primary-600]="viewMode() === 'grid'" [class.text-surface]="viewMode() === 'grid'"
+                [class.text-text-muted]="viewMode() !== 'grid'" [class.hover:text-text-heading]="viewMode() !== 'grid'">
+                <i class="fa-solid fa-grip" aria-hidden="true"></i>
+              </button>
+              <button type="button" (click)="setViewMode('list')" [attr.aria-pressed]="viewMode() === 'list'"
+                aria-label="List view"
+                class="flex size-9 cursor-pointer items-center justify-center rounded-md text-sm transition-colors"
+                [class.bg-primary-600]="viewMode() === 'list'" [class.text-surface]="viewMode() === 'list'"
+                [class.text-text-muted]="viewMode() !== 'list'" [class.hover:text-text-heading]="viewMode() !== 'list'">
+                <i class="fa-solid fa-list" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sort Dropdown -->
+          <div class="flex items-center gap-2">
+            <label for="search-sort-select" class="text-sm  text-text-muted">Sort by:</label>
+            <select id="search-sort-select" [value]="sortBy()" (change)="onSortChange($any($event.target).value)"
+              class="w-45 cursor-pointer rounded border border-border bg-surface px-3 py-2 text-sm  text-text-heading transition-colors focus:border-primary-500 focus:outline-none focus:ring-0 sm:text-sm">
+              @for (option of sortOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- Active Filter Chips Row -->
+        @if (hasActiveFilters()) {
+        <div class="mb-5 flex flex-wrap items-center gap-2" aria-label="Active filters">
+          <span class="inline-flex items-center gap-1.5 text-sm  text-text-muted">
+            <i class="fa-solid fa-filter text-xs" aria-hidden="true"></i>
+            <span>Active:</span>
+          </span>
+
+          <!-- Search Query Chip -->
+          @if (searchQuery().trim()) {
+          <button type="button" (click)="clearSearchQuery()"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-border-soft px-3 py-1 text-xs text-text-heading transition-opacity hover:opacity-80">
+            <span>"{{ searchQuery().trim() }}"</span>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+          }
+
+          <!-- Category Chips -->
+          @for (cat of selectedCategories(); track cat._id) {
+          <button type="button" (click)="toggleCategory(cat._id)"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-primary-100/80 px-3 py-1 text-xs text-primary-700 transition-opacity hover:opacity-80">
+            <span>{{ cat.name }}</span>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+          }
+
+          <!-- Brand Chips -->
+          @for (brand of selectedBrands(); track brand._id) {
+          <button type="button" (click)="toggleBrand(brand._id)"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-purple-100/80 px-3 py-1 text-xs text-purple-700 transition-opacity hover:opacity-80">
+            <span>{{ brand.name }}</span>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+          }
+
+          <!-- Price Range Chip -->
+          @if (priceChipLabel()) {
+          <button type="button" (click)="clearPriceFilter()"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-amber-100/80 px-3 py-1 text-xs text-amber-800 transition-opacity hover:opacity-80">
+            <span>{{ priceChipLabel() }}</span>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+          }
+
+          <button type="button" (click)="clearAllFilters()"
+            class="ms-1 cursor-pointer text-xs  text-text-muted underline transition-colors hover:text-text-heading">
+            Clear all
+          </button>
+        </div>
+        }
+
+        <!-- Loading Skeleton State -->
+        @if (isLoading()) {
+        @if (viewMode() === 'grid') {
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6" aria-busy="true"
+          aria-label="Loading products">
+          @for (item of skeletonItems; track item) {
+          <div class="animate-pulse rounded-xl border border-border bg-surface p-4">
+            <div class="mb-4 h-52 w-full rounded-xl bg-gray-100"></div>
+            <div class="mb-2 h-3 w-20 rounded bg-gray-100"></div>
+            <div class="mb-3 h-4 w-3/4 rounded bg-gray-200"></div>
+            <div class="flex items-center justify-between pt-2">
+              <div class="h-5 w-20 rounded bg-gray-200"></div>
+              <div class="size-10 rounded-full bg-gray-200"></div>
+            </div>
+          </div>
+          }
+        </div>
+        } @else {
+        <div class="flex flex-col gap-4" aria-busy="true" aria-label="Loading products">
+          @for (item of skeletonItems.slice(0, 4); track item) {
+          <div class="flex animate-pulse flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:flex-row">
+            <div class="h-44 w-full shrink-0 rounded-xl bg-gray-100 sm:w-48"></div>
+            <div class="flex-1 space-y-3 py-2">
+              <div class="h-4 w-28 rounded bg-gray-100"></div>
+              <div class="h-5 w-2/3 rounded bg-gray-200"></div>
+              <div class="h-4 w-full rounded bg-gray-100"></div>
+            </div>
+          </div>
+          }
+        </div>
+        }
+        } @else {
+        <!-- Products Results -->
+        @if (paginatedProducts.length > 0) {
+        @if (viewMode() === 'grid') {
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
+          @for (product of paginatedProducts; track product._id) {
+          <app-product-card [product]="product" viewMode="grid" />
+          }
+        </div>
+        } @else {
+        <div class="flex flex-col gap-4">
+          @for (product of paginatedProducts; track product._id) {
+          <app-product-card [product]="product" viewMode="list" />
+          }
+        </div>
+        }
+
+        <!-- Client-Side Pagination (12 items per page) -->
+        @if (totalPages > 1) {
+        <nav aria-label="Search results pagination" class="mt-10 flex items-center justify-center gap-2">
+          <button type="button" (click)="goToPage(safePage - 1, totalPages)" [disabled]="safePage <= 1"
+            aria-label="Previous page"
+            class="flex size-10 cursor-pointer items-center justify-center rounded border border-border bg-surface text-text-body transition-colors hover:border-primary-600 hover:text-primary-600 disabled:cursor-not-allowed disabled:opacity-45">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+
+          @for (pageNum of pages; track pageNum) {
+          <button type="button" (click)="goToPage(pageNum, totalPages)"
+            [attr.aria-current]="pageNum === safePage ? 'page' : null"
+            class="flex size-10 cursor-pointer items-center justify-center rounded border transition-colors"
+            [class.bg-primary-600]="pageNum === safePage" [class.border-primary-600]="pageNum === safePage"
+            [class.text-surface]="pageNum === safePage" [class.bg-surface]="pageNum !== safePage"
+            [class.border-border]="pageNum !== safePage" [class.text-text-body]="pageNum !== safePage"
+            [class.hover:border-primary-600]="pageNum !== safePage"
+            [class.hover:text-primary-600]="pageNum !== safePage">
+            {{ pageNum }}
+          </button>
+          }
+
+          <button type="button" (click)="goToPage(safePage + 1, totalPages)" [disabled]="safePage >= totalPages"
+            aria-label="Next page"
+            class="flex size-10 cursor-pointer items-center justify-center rounded border border-border bg-surface text-text-body transition-colors hover:border-primary-600 hover:text-primary-600 disabled:cursor-not-allowed disabled:opacity-45">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </nav>
+        }
+        } @else {
+        <!-- Empty State -->
+        <div class="mx-auto flex max-w-md flex-col items-center px-4 py-16 text-center md:py-24">
+          <div class="mb-5 flex size-16 items-center justify-center rounded-full bg-border-soft text-text-muted">
+            <i class="fa-solid fa-magnifying-glass text-xl" aria-hidden="true"></i>
+          </div>
+
+          <h2 class="mb-1.5 text-lg font-bold text-text-heading">No Products Found</h2>
+          <p class="mb-6 text-sm text-text-muted">
+            Try adjusting your search or filters to find what you're looking for.
+          </p>
+
+          @if (hasActiveFilters()) {
+          <button type="button" (click)="clearAllFilters()"
+            class="cursor-pointer rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-semibold text-surface transition-colors hover:bg-primary-700">
+            Clear Filters
+          </button>
+          }
+        </div>
+        }
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mobile & Tablet Slide-Over Filters Drawer -->
+@if (isMobileFiltersOpen()) {
+<div (click)="closeMobileFilters()" aria-hidden="true"
+  class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] transition-opacity lg:hidden">
+</div>
+}
+
+<aside role="dialog" aria-modal="true" aria-label="Product filters" [attr.aria-hidden]="!isMobileFiltersOpen()"
+  [class.translate-x-0]="isMobileFiltersOpen()" [class.translate-x-full]="!isMobileFiltersOpen()"
+  class="fixed top-0 right-0 z-50 flex h-dvh w-full max-w-xs flex-col bg-surface shadow-xl transition-transform duration-300 ease-out lg:hidden">
+  <!-- Drawer Header -->
+  <div class="flex items-center justify-between border-b border-border-soft px-5 py-4">
+    <h2 class="text-lg font-bold text-text-heading">Filters</h2>
+    <button type="button" (click)="closeMobileFilters()" aria-label="Close filters"
+      class="flex size-8 cursor-pointer items-center justify-center rounded-full text-text-muted transition-colors hover:bg-border-soft hover:text-text-heading">
+      <i class="fa-solid fa-xmark text-base" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- Drawer Scrollable Body -->
+  <div class="flex-1 overflow-y-auto p-5">
+    <ng-container *ngTemplateOutlet="filtersTemplate" />
+  </div>
+</aside>
+
+<!-- Shared Filters Body Template (Desktop Sidebar + Mobile Drawer) -->
+<ng-template #filtersTemplate>
+  <!-- Categories -->
+  <div>
+    <div class="mb-3 flex items-center justify-between">
+      <h3 class="font-bold text-text-heading">Categories</h3>
+      @if (selectedCategoryIds().length > 0) {
+      <span class="text-sm text-primary-600">{{ selectedCategoryIds().length }} selected</span>
+      }
+    </div>
+
+    <div class="filter-scroll max-h-56 space-y-2.5 overflow-y-auto p-1">
+      @for (category of categories(); track category._id) {
+      <label class="flex cursor-pointer items-center gap-2.5 text-sm text-text-body hover:text-text-heading">
+        <input type="checkbox" [checked]="isCategorySelected(category._id)" (change)="toggleCategory(category._id)"
+          class="size-4 rounded-xs border-gray-300 text-primary-600 cursor-pointer focus:ring-primary-500" />
+        <span class="truncate">{{ category.name }}</span>
+      </label>
+      }
+    </div>
+  </div>
+
+  <div class="my-5 border-t border-border-soft" role="separator"></div>
+
+  <!-- Price Range -->
+  <div>
+    <h3 class="mb-font-bold text-text-heading">Price Range</h3>
+
+    <div class="grid grid-cols-2 gap-2.5">
+      <div>
+        <label for="filter-min-price" class="mb-1 block text-xs  text-text-muted">Min (EGP)</label>
+        <input id="filter-min-price" type="number" min="0" placeholder="0" [value]="minPriceInput()"
+          (input)="onMinPriceInput($any($event.target).value)" (keydown.enter)="applyPriceImmediately()"
+          class="w-full rounded border border-border bg-surface px-3 py-1.5 text-sm text-text-heading placeholder:text-text-subtle focus:border-primary-600 focus:outline-none focus:ring-0" />
+      </div>
+      <div>
+        <label for="filter-max-price" class="mb-1 block text-xs  text-text-muted">Max (EGP)</label>
+        <input id="filter-max-price" type="number" min="0" placeholder="No limit" [value]="maxPriceInput()"
+          (input)="onMaxPriceInput($any($event.target).value)" (keydown.enter)="applyPriceImmediately()"
+          class="w-full rounded border border-border bg-surface px-3 py-1.5 text-sm text-text-heading placeholder:text-text-subtle focus:border-primary-600 focus:outline-none focus:ring-0" />
+      </div>
+    </div>
+
+    <div class="mt-3 flex flex-wrap gap-2">
+      @for (preset of pricePresets; track preset.max) {
+      <button type="button" (click)="applyMaxPricePreset(preset.max)"
+        class="cursor-pointer rounded-full border px-3 py-1 text-xs  transition-colors"
+        [class.bg-primary-600]="maxPrice() === preset.max && minPrice() === undefined"
+        [class.border-primary-600]="maxPrice() === preset.max && minPrice() === undefined"
+        [class.text-white]="maxPrice() === preset.max && minPrice() === undefined"
+        [class.bg-surface-input]="!(maxPrice() === preset.max && minPrice() === undefined)"
+        [class.border-border]="!(maxPrice() === preset.max && minPrice() === undefined)"
+        [class.text-text-body]="!(maxPrice() === preset.max && minPrice() === undefined)"
+        [class.hover:bg-border/50]="!(maxPrice() === preset.max && minPrice() === undefined)">
+        {{ preset.label }}
+      </button>
+      }
+    </div>
+  </div>
+
+  <div class="my-5 border-t border-border-soft" role="separator"></div>
+
+  <!-- Brands -->
+  <div>
+    <div class="mb-3 flex items-center justify-between">
+      <h3 class="font-bold text-text-heading">Brands</h3>
+      @if (selectedBrandIds().length > 0) {
+      <span class="text-sm text-primary-600">{{ selectedBrandIds().length }} selected</span>
+      }
+    </div>
+
+    <div class="filter-scroll max-h-56 space-y-2.5 overflow-y-auto p-1">
+      @for (brand of brands(); track brand._id) {
+      <label class="flex cursor-pointer items-center gap-2.5 text-sm text-text-body hover:text-text-heading">
+        <input type="checkbox" [checked]="isBrandSelected(brand._id)" (change)="toggleBrand(brand._id)"
+          class="size-4 rounded-xs border-gray-300 text-primary-600 cursor-pointer focus:ring-primary-500" />
+        <span class="truncate">{{ brand.name }}</span>
+      </label>
+      }
+    </div>
+  </div>
+
+  @if (hasActiveFilters()) {
+  <div class="mt-6 border-t border-border-soft pt-4">
+    <button type="button" (click)="clearAllFilters()"
+      class="w-full cursor-pointer rounded-xl border border-border bg-surface py-2.5 text-sm  text-text-heading transition-colors hover:bg-surface-input">
+      Clear All Filters
+    </button>
+  </div>
+  }
+</ng-template>

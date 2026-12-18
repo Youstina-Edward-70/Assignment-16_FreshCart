@@ -1,0 +1,120 @@
+<section
+  class="grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 lg:py-16 flex flex-col lg:flex-row justify-between gap-12 lg:gap-20">
+  <!-- !------------------------- Left Side   !-------------------------  -->
+
+  <div class="w-full lg:w-1/2 hidden lg:flex flex-col items-center text-center space-y-8">
+    <img src="/assets/fresh vegetables and fruits shopping cart.png" alt="Fresh Groceries in a Cart"
+      class="w-full h-96 object-cover rounded-2xl shadow-lg" />
+
+    <div class="space-y-4">
+      <h1 class="text-3xl font-bold text-slate-800 leading-tight">
+        FreshCart - Your One-Stop Shop for Fresh Products
+      </h1>
+      <p class="text-gray-600 max-w-md mx-auto leading-relaxed">
+        Join thousands of happy customers who trust FreshCart for their daily grocery needs
+      </p>
+    </div>
+
+    <ul class="flex flex-wrap items-center justify-center gap-6 text-sm font-medium text-gray-700">
+      <li class="flex items-center gap-2">
+        <i class="fa-solid fa-truck text-primary-600"></i> Free Delivery
+      </li>
+      <li class="flex items-center gap-2">
+        <i class="fa-solid fa-shield-halved text-primary-600"></i> Secure Payment
+      </li>
+      <li class="flex items-center gap-2">
+        <i class="fa-solid fa-clock text-primary-600"></i> 24/7 Support
+      </li>
+    </ul>
+  </div>
+
+  <!-- !------------------------- Right Side   !-------------------------  -->
+
+  <div
+    class="w-full lg:w-1/2 max-w-lg mx-auto lg:mx-0 bg-white rounded-2xl shadow-xl shadow-black/5 border border-gray-100 p-8 sm:p-10">
+    <div class="text-center mb-8">
+      <h2 class="text-2xl font-bold text-primary-600 mb-3 tracking-tight">
+        Fresh<span class="text-secondary">Cart</span>
+      </h2>
+      <h3 class="text-xl font-bold text-slate-800">Welcome Back!</h3>
+      <p class="text-sm text-gray-500 mt-1">Sign in to continue your fresh shopping experience</p>
+    </div>
+
+    <form (ngSubmit)="submitForm()" [formGroup]="loginForm" class="space-y-5">
+      <div>
+        <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
+        <div class="relative">
+          <i class="fa-solid fa-envelope text-gray-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+          <input formControlName="email" id="email" type="email" autocomplete="email" placeholder="Enter your email"
+            class="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-primary-600 focus:border-primary-600 text-sm text-gray-800 placeholder:text-gray-400 transition" />
+        </div>
+      </div>
+
+      @let emailControl = loginForm.get('email');
+      @if (emailControl?.invalid && emailControl?.touched) {
+      <div class="flex p-4 mb-4 text-sm text-fg-danger-strong rounded-base bg-danger-soft border border-danger-subtle"
+        role="alert">
+        <span class="sr-only">Danger</span>
+        <div>
+          <ul class="mt-2 space-y-1 ps-2.5">
+            @if (emailControl?.hasError('required')) {<li>Email is required.</li>}
+            @else if (emailControl?.hasError('email')) {<li>Please enter a valid email address.</li>}
+          </ul>
+        </div>
+      </div>
+      }
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+          <a routerLink="/forget" class="text-sm text-primary-600 hover:underline font-medium">Forgot Password?</a>
+        </div>
+        <div class="relative">
+          <i class="fa-solid fa-lock text-gray-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+          <input #pass formControlName="password" id="password" type="password" autocomplete="current-password"
+            placeholder="Enter your password"
+            class="w-full pl-11 pr-11 py-2.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-primary-600 focus:border-primary-600 text-sm text-gray-800 placeholder:text-gray-400 transition" />
+          <div (click)="togglePassword(pass)"
+            class="absolute inset-y-0 inset-e-0 flex items-center pe-3.5 text-gray-500 cursor-pointer">
+            <i class="fa-solid" [class.fa-eye]="eyeOpend()" [class.fa-eye-slash]="!eyeOpend()"></i>
+          </div>
+        </div>
+      </div>
+
+      @let passwordControl = loginForm.get('password');
+      @if (passwordControl?.invalid && passwordControl?.touched) {
+      <div class="flex p-4 mb-4 text-sm text-fg-danger-strong rounded-base bg-danger-soft border border-danger-subtle"
+        role="alert">
+        <span class="sr-only">Danger</span>
+        <div>
+          <ul class="mt-2 space-y-1 ps-2.5">
+            @if (passwordControl?.hasError('required')) {<li>Password is required.</li>}
+            @else if (passwordControl?.hasError('pattern')) {<li>Must contain at least 8 chars, 1 uppercase, 1
+              lowercase, 1 number, and 1 special</li>}
+          </ul>
+        </div>
+      </div>
+      }
+
+      <div class="pt-2">
+        <button type="submit"
+          class="w-full cursor-pointer bg-primary-600 hover:bg-primary-700 text-white font-medium py-3 rounded-lg transition duration-200">
+          Sign In
+        </button>
+      </div>
+    </form>
+
+    <div class="mt-8 text-center space-y-6">
+      <p class="text-sm text-gray-600">
+        New to FreshCart?
+        <a routerLink="/register" class="text-primary-600 font-medium hover:underline">Create an account</a>
+      </p>
+
+      <div class="flex items-center justify-center gap-5 text-xs text-gray-500 pt-2 border-t border-gray-50">
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-lock text-gray-400"></i> SSL Secured</span>
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-users text-gray-400"></i> 50K+ Users</span>
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-star text-gray-400"></i> 4.9 Rating</span>
+      </div>
+    </div>
+  </div>
+</section>

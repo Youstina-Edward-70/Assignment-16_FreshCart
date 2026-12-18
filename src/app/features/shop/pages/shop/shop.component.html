@@ -1,0 +1,172 @@
+@let filter = activeFilter();
+
+<!-- Hero Header Banner -->
+<header
+  class="w-full bg-linear-to-br from-primary-600 via-primary-500 to-primary-400 text-surface py-12 md:py-16 shadow-inner">
+  <div class="container px-6">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="mb-4">
+      <ol class="inline-flex flex-wrap items-center gap-2 text-sm text-surface/80">
+        <li>
+          <a routerLink="/" class="hover:text-surface transition-colors">Home</a>
+        </li>
+        <li class="text-surface/60 select-none">/</li>
+        @switch (filter.kind) {
+        @case ('category') {
+        <li>
+          <a routerLink="/categories" class="hover:text-surface transition-colors">Categories</a>
+        </li>
+        <li class="text-surface/60 select-none">/</li>
+        <li class="text-surface font-semibold" aria-current="page">{{ filter.name }}</li>
+        }
+        @case ('subcategory') {
+        <li>
+          <a routerLink="/categories" class="hover:text-surface transition-colors">Categories</a>
+        </li>
+        <li class="text-surface/60 select-none">/</li>
+        <li class="text-surface font-semibold" aria-current="page">{{ filter.name }}</li>
+        }
+        @case ('brand') {
+        <li>
+          <a routerLink="/brands" class="hover:text-surface transition-colors">Brands</a>
+        </li>
+        <li class="text-surface/60 select-none">/</li>
+        <li class="text-surface font-semibold" aria-current="page">{{ filter.name }}</li>
+        }
+        @default {
+        <li class="text-surface font-semibold" aria-current="page">All Products</li>
+        }
+        }
+      </ol>
+    </nav>
+
+    <!-- Title & Icon/Image Box -->
+    <div class="flex items-center gap-4 md:gap-5">
+      <div
+        class="flex items-center justify-center shrink-0 size-14 md:size-16 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/20 shadow-xs overflow-hidden">
+        @if (filter.image) {
+        <div
+          class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-xl ring-1 ring-white/30">
+          <img [src]="filter.image" [alt]="filter.name" class="w-10 h-10 object-contain" />
+        </div>
+        } @else {
+        @switch (filter.kind) {
+        @case ('category') {
+        <i class="fa-solid fa-layer-group text-2xl md:text-3xl text-surface" aria-hidden="true"></i>
+        }
+        @case ('subcategory') {
+        <i class="fa-solid fa-folder-open text-2xl md:text-3xl text-surface" aria-hidden="true"></i>
+        }
+        @case ('brand') {
+        <i class="fa-solid fa-tag text-2xl md:text-3xl text-surface" aria-hidden="true"></i>
+        }
+        @default {
+        <i class="fa-solid fa-box-open text-2xl md:text-3xl text-surface" aria-hidden="true"></i>
+        }
+        }
+        }
+      </div>
+
+      <div>
+        <h1 class="text-3xl md:text-4xl font-bold text-surface tracking-tight">
+          {{ filter.name }}
+        </h1>
+        <p class="text-surface/90 text-sm md:text-base mt-1">
+          @switch (filter.kind) {
+          @case ('category') {
+          Browse products in {{ filter.name }}
+          }
+          @case ('subcategory') {
+          Browse {{ filter.name }} products
+          }
+          @case ('brand') {
+          Shop {{ filter.name }} products
+          }
+          @default {
+          Explore our complete product collection
+          }
+          }
+        </p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Products Count & Grid Section -->
+<main class="min-h-[50vh] bg-surface-input">
+  <div class="container p-8 md:py-10">
+    <!-- Active Filters Bar -->
+    @if (filter.kind) {
+    <div class="flex flex-wrap items-center gap-2.5 mb-5 text-sm">
+      <span class="inline-flex items-center gap-1.5 text-text-muted">
+        <i class="fa-solid fa-filter text-xs" aria-hidden="true"></i>
+        <span>Active Filters:</span>
+      </span>
+
+      <button type="button" (click)="clearFilters()"
+        class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer"
+        [class]="
+            filter.kind === 'brand'
+              ? 'bg-violet-100 text-violet-700 hover:bg-violet-200'
+              : 'bg-primary-100 text-primary-700 hover:bg-primary-200'
+          ">
+        <i class="fa-solid text-xs" [class]="
+              filter.kind === 'brand'
+                ? 'fa-tags'
+                : filter.kind === 'subcategory'
+                  ? 'fa-folder'
+                  : 'fa-layer-group'
+            " aria-hidden="true"></i>
+        <span>{{ filter.name }}</span>
+        <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" (click)="clearFilters()"
+        class="text-xs text-text-muted hover:text-text-heading underline underline-offset-2 transition-colors cursor-pointer">
+        Clear all
+      </button>
+    </div>
+    }
+
+    <!-- Dynamic Product Count Header -->
+    <p class="text-sm text-text-muted mb-6 font-normal">
+      Showing {{ products().length }} products
+    </p>
+
+    @if (isLoading()) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+      @for (_ of [1, 2, 3, 4, 5]; track $index) {
+      <div class="h-72 rounded-2xl bg-surface border border-border-soft animate-pulse"></div>
+      }
+    </div>
+    } @else {
+    <!-- Products Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+      @for (product of products(); track product._id) {
+      <app-product-card [product]="product" />
+      } @empty {
+      <div class="col-span-full flex flex-col items-center justify-center py-16 text-center">
+        <div class="size-16 rounded-full bg-border-soft flex items-center justify-center text-text-subtle mb-4">
+          <i class="fa-solid fa-box-open text-2xl" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-xl font-bold text-text-heading">No Products Found</h2>
+        <p class="text-lg text-text-muted mt-1">
+          No products match your current filters.
+        </p>
+        @if (filter.kind) {
+        <button type="button" (click)="clearFilters()"
+          class="mt-4 px-5 py-2.5 rounded-full bg-primary-600 text-surface text-lg font-semibold hover:bg-primary-700 transition-colors cursor-pointer">
+          Clear Filters
+        </button>
+        } @else {
+        <button routerLink="/" type="button"
+          class="mt-4 px-5 py-2.5 rounded-full bg-primary-600 text-surface text-lg font-semibold hover:bg-primary-700 transition-colors cursor-pointer">
+          Back to Home
+        </button>
+        }
+      </div>
+      }
+    </div>
+    }
+  </div>
+</main>

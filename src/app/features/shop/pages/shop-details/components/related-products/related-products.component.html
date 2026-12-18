@@ -1,0 +1,33 @@
+@if (relatedProducts().length > 0) {
+<section aria-label="You May Also Like" class="space-y-5">
+  <!-- Header + Prev/Next Buttons -->
+  <div class="flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <span class="w-1 h-6 rounded-full bg-primary-600"></span>
+      <h2 class="text-xl sm:text-2xl font-bold text-slate-900">You May Also Like</h2>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button type="button" (click)="prev()" [disabled]="!canPrev()" aria-label="Previous product"
+        class="w-9 h-9 rounded-full border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 flex items-center justify-center transition-colors cursor-pointer">
+        <i class="fa-solid fa-chevron-left text-xs"></i>
+      </button>
+
+      <button type="button" (click)="next()" [disabled]="!canNext()" aria-label="Next product"
+        class="w-9 h-9 rounded-full border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 flex items-center justify-center transition-colors cursor-pointer">
+        <i class="fa-solid fa-chevron-right text-xs"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Horizontal Carousel Track (1 card step per click) -->
+  <div #trackContainer class="flex flex-nowrap gap-4 overflow-x-auto scrollbar-none scroll-smooth">
+    @for (item of relatedProducts(); track item._id) {
+    <div
+      class="shrink-0 w-full sm:w-[calc((100%-1rem)/2)] md:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)] xl:w-[calc((100%-4rem)/5)]">
+      <app-product-card [product]="item" />
+    </div>
+    }
+  </div>
+</section>
+}

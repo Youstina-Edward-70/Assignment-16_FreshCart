@@ -1,0 +1,71 @@
+<article
+  class="flex flex-col gap-4 p-5 transition-colors hover:bg-surface-input/60 md:grid md:grid-cols-[minmax(0,2.5fr)_1fr_1fr_1.1fr] md:items-center md:gap-5 md:px-7 md:py-6">
+  <!-- Product Thumbnail + Title + Category -->
+  <div class="flex min-w-0 items-center gap-4 md:gap-5">
+    <a [routerLink]="['/shop', product().slug, product()._id]"
+      class="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border-soft bg-surface-input p-2 md:size-20">
+      <img [src]="product().imageCover" [alt]="product().title"
+        class="h-full w-full object-contain mix-blend-multiply" />
+    </a>
+    <div class="min-w-0">
+      <a [routerLink]="['/shop', product().slug, product()._id]"
+        class="line-clamp-2 text-base font-semibold leading-snug text-text-heading transition-colors hover:text-primary-600">
+        {{ product().title }}
+      </a>
+      @if (product().category?.name) {
+      <p class="mt-1 truncate text-sm text-text-subtle">{{ product().category.name }}</p>
+      }
+    </div>
+  </div>
+
+  <!-- Price (Inline label on Mobile, Centered column on >= 768px) -->
+  <div class="flex items-start gap-3 md:block md:text-center">
+    <span class="pt-0.5 text-sm text-text-muted md:hidden">Price:</span>
+    <div>
+      @if (product().priceAfterDiscount) {
+      <p class="text-base font-bold text-text-heading">
+        {{ product().priceAfterDiscount | number : '1.0-0' }} EGP
+      </p>
+      <p class="mt-0.5 text-sm text-text-subtle line-through">
+        {{ product().price | number : '1.0-0' }} EGP
+      </p>
+      } @else {
+      <p class="text-base font-bold text-text-heading">
+        {{ product().price | number : '1.0-0' }} EGP
+      </p>
+      }
+    </div>
+  </div>
+
+  <!-- Status (Inline label on Mobile, Centered column on >= 768px) -->
+  <div class="flex items-center gap-3 md:block md:text-center">
+    <span class="text-sm text-text-muted md:hidden">Status:</span>
+    @if (product().quantity > 0) {
+    <span
+      class="inline-flex items-center gap-2 rounded-full bg-primary-50 px-3 py-1 text-sm font-medium text-primary-600 md:px-3.5 md:py-1">
+      <span class="size-2 rounded-full bg-primary-600" aria-hidden="true"></span>
+      <span>In Stock</span>
+    </span>
+    } @else {
+    <span
+      class="inline-flex items-center gap-2 rounded-full bg-red-50 px-3 py-1 text-sm font-medium text-error md:px-3.5 md:py-1">
+      <span class="size-2 rounded-full bg-error" aria-hidden="true"></span>
+      <span>Out of Stock</span>
+    </span>
+    }
+  </div>
+
+  <!-- Actions -->
+  <div class="flex items-center gap-3 pt-1.5 md:justify-center md:pt-0">
+    <button type="button" (click)="onAddToCart()" [disabled]="product().quantity <= 0"
+      class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-gray-300 md:flex-initial md:py-2.5">
+      <i class="fa-solid fa-cart-shopping text-xs" aria-hidden="true"></i>
+      <span>Add to Cart</span>
+    </button>
+
+    <button type="button" (click)="onRemove()" [disabled]="isRemoving()" aria-label="Remove from wishlist"
+      class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface text-text-subtle transition-colors hover:border-red-200 hover:bg-red-50 hover:text-error disabled:cursor-wait disabled:opacity-60 md:size-10.5">
+      <i class="fa-solid fa-trash-can text-sm" aria-hidden="true"></i>
+    </button>
+  </div>
+</article>

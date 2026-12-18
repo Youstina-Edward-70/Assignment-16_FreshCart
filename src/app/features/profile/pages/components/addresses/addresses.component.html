@@ -1,0 +1,178 @@
+<section class="space-y-8">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-text-heading">My Addresses</h2>
+      <p class="text-sm sm:text-base text-text-muted mt-1">
+        Manage your saved delivery addresses
+      </p>
+    </div>
+
+    <button type="button" (click)="openAddModal()"
+      class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm sm:text-base font-semibold shadow-sm transition-all cursor-pointer self-start sm:self-auto">
+      <i class="fa-solid fa-plus text-xs sm:text-sm"></i>
+      <span>Add Address</span>
+    </button>
+  </div>
+
+  @if (isLoadingAddresses()) {
+  <div class="h-36 rounded-2xl bg-surface border border-border animate-pulse"></div>
+  } @else if (addresses().length > 0) {
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    @for (addr of addresses(); track addr._id) {
+    <div
+      class="bg-surface rounded-2xl border border-border p-6 sm:p-7 flex items-start justify-between gap-4 shadow-2xs hover:border-gray-300 transition-colors">
+      <div class="flex items-start gap-4 min-w-0">
+        <div
+          class="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0 mt-0.5">
+          <i class="fa-solid fa-location-dot text-lg"></i>
+        </div>
+
+        <div class="min-w-0 space-y-1.5">
+          <div class="font-bold text-base sm:text-lg text-text-heading">
+            {{ addr.name }}
+          </div>
+          <p class="text-sm text-text-body">
+            {{ addr.details }}
+          </p>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs sm:text-sm text-text-muted pt-2">
+            <span class="inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-phone text-xs"></i>
+              <span>{{ addr.phone }}</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <i class="fa-regular fa-building text-xs"></i>
+              <span>{{ addr.city }}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" (click)="openEditModal(addr)" aria-label="Edit address"
+          class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-primary-50 hover:text-primary-600 text-text-body flex items-center justify-center transition-colors cursor-pointer">
+          <i class="fa-solid fa-pen text-xs sm:text-sm"></i>
+        </button>
+        <button type="button" (click)="confirmDeleteAddress(addr)" aria-label="Delete address"
+          class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-red-50 hover:text-danger text-text-body flex items-center justify-center transition-colors cursor-pointer">
+          <i class="fa-solid fa-trash text-xs sm:text-sm"></i>
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+  } @else {
+  <!-- Empty Addresses State -->
+  <div class="bg-surface rounded-2xl border border-border py-18 px-6 text-center shadow-2xs">
+    <div class="w-18 h-18 rounded-full bg-gray-100 text-text-subtle flex items-center justify-center mx-auto mb-5">
+      <i class="fa-solid fa-location-dot text-3xl"></i>
+    </div>
+    <h3 class="text-lg sm:text-xl font-bold text-text-heading mb-2">No Addresses Yet</h3>
+    <p class="text-sm text-text-muted max-w-sm mx-auto mb-7">
+      Add your first delivery address to make checkout faster and easier.
+    </p>
+    <button type="button" (click)="openAddModal()"
+      class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm sm:text-base font-bold shadow-xs transition-all cursor-pointer">
+      <i class="fa-solid fa-plus text-xs sm:text-sm"></i>
+      <span>Add Your First Address</span>
+    </button>
+  </div>
+  }
+</section>
+
+
+<!-- Add / Edit Address Modal -->
+@if (addressModalMode(); as mode) {
+<div class="fixed inset-0 z-50 bg-black/45 backdrop-blur-2xs flex items-center justify-center p-4">
+  <div class="bg-surface rounded-3xl border border-border w-full max-w-md p-7 sm:p-8 shadow-xl space-y-6">
+    <div class="flex items-center justify-between">
+      <h3 class="text-xl sm:text-2xl font-bold text-text-heading">
+        {{ mode === 'add' ? 'Add New Address' : 'Edit Address' }}
+      </h3>
+      <button type="button" (click)="closeAddressModal()"
+        class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 text-text-body flex items-center justify-center transition-colors cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="addressForm" (ngSubmit)="submitAddressForm()" class="space-y-5">
+      @let nameControl = addressForm.controls.name;
+      @let detailsControl = addressForm.controls.details;
+      @let phoneControl = addressForm.controls.phone;
+      @let cityControl = addressForm.controls.city;
+
+      @if (mode === 'add') {
+      <div>
+        <label class="block text-sm font-bold text-text-heading mb-2">Address Name</label>
+        <input type="text" formControlName="name" placeholder="e.g. Home, Office"
+          class="w-full rounded-xl border border-border bg-surface px-4 py-3.5 text-sm sm:text-base text-text-heading focus:border-primary-500 outline-hidden" />
+        @if (nameControl.touched && nameControl.invalid) {
+        @if (nameControl.hasError('required')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Address name is required.</p>
+        } @else if (nameControl.hasError('minlength')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Please write at least 2 characters.</p>
+        }
+        }
+      </div>
+      } @else if (editingAddressName()) {
+      <div>
+        <label class="block text-sm font-bold text-text-heading mb-2">Address Name</label>
+        <input type="text" [value]="editingAddressName()" disabled
+          class="w-full rounded-xl border border-border bg-surface-input px-4 py-3.5 text-sm sm:text-base text-text-muted cursor-not-allowed" />
+      </div>
+      }
+
+      <div>
+        <label class="block text-sm font-bold text-text-heading mb-2">Full Address</label>
+        <textarea rows="3" formControlName="details" placeholder="Street, building, apartment..."
+          class="w-full rounded-xl border border-border bg-surface px-4 py-3.5 text-sm sm:text-base text-text-heading focus:border-primary-500 outline-hidden resize-none"></textarea>
+        @if (detailsControl.touched && detailsControl.invalid) {
+        @if (detailsControl.hasError('required')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Full address is required.</p>
+        } @else if (detailsControl.hasError('minlength')) {
+        <p class="text-xs sm:text-sm text-red-600 mt-1.5">Please write at least 3 characters.</p>
+        }
+        }
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-bold text-text-heading mb-2">Phone Number</label>
+          <input type="tel" formControlName="phone" placeholder="01xxxxxxxxx"
+            class="w-full rounded-xl border border-border bg-surface px-4 py-3.5 text-sm sm:text-base text-text-heading focus:border-primary-500 outline-hidden" />
+          @if (phoneControl.touched && phoneControl.invalid) {
+          @if (phoneControl.hasError('required')) {
+          <p class="text-xs sm:text-sm text-red-600 mt-1.5">Phone number is required.</p>
+          } @else if (phoneControl.hasError('pattern')) {
+          <p class="text-xs sm:text-sm text-red-600 mt-1.5">Enter a valid Egyptian mobile number (e.g. 01012345678).</p>
+          }
+          }
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-text-heading mb-2">City</label>
+          <input type="text" formControlName="city" placeholder="Cairo"
+            class="w-full rounded-xl border border-border bg-surface px-4 py-3.5 text-sm sm:text-base text-text-heading focus:border-primary-500 outline-hidden" />
+          @if (cityControl.touched && cityControl.invalid) {
+          @if (cityControl.hasError('required')) {
+          <p class="text-xs sm:text-sm text-red-600 mt-1.5">City is required.</p>
+          } @else if (cityControl.hasError('minlength')) {
+          <p class="text-xs sm:text-sm text-red-600 mt-1.5">Please write at least 2 characters.</p>
+          }
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3.5 pt-3">
+        <button type="button" (click)="closeAddressModal()"
+          class="py-3.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-text-body text-sm sm:text-base font-bold transition-colors cursor-pointer">
+          Cancel
+        </button>
+        <button type="submit" [disabled]="isSavingAddress()"
+          class="py-3.5 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white text-sm sm:text-base font-bold shadow-xs transition-colors cursor-pointer">
+          {{ mode === 'add' ? 'Add Address' : 'Update' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+}

@@ -1,3 +1,49 @@
 /* You can add global styles to this file, and also import other style files */
-
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+@source "../node_modules/flowbite";
 @import 'tailwindcss';
+@import 'ngx-toastr/toastr';
+
+@import './styles/fonts.css';
+@import './styles/theme.css';
+
+@utility container {
+  margin-inline: auto;
+}
+
+body {
+  font-family: 'exo';
+  font-weight: 500;
+}
+
+/* Custom NgxSpinner Animations */
+@keyframes logo-bounce {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes slide-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.animate-logo-bounce {
+  animation: logo-bounce 1.6s ease-in-out infinite;
+}
+
+.animate-slide-progress {
+  animation: slide-progress 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

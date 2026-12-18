@@ -1,0 +1,463 @@
+<!-- Desktop Top Bar -->
+<div class="bg-surface text-sm leading-4 border-b border-b-border text-text-body hidden lg:block w-full" role="region"
+  aria-label="Top bar announcements and account links">
+  <div class="h-10 flex items-center justify-between container px-4">
+    <!-- Left announcements -->
+    <div class="flex items-center gap-6">
+      <div class="flex items-center gap-1.5 text-text-body">
+        <i class="fa-solid fa-truck text-primary-600 text-xs" aria-hidden="true"></i>
+        <span>Free Shipping on Orders 500 EGP</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 text-text-body">
+        <i class="fa-solid fa-gift text-primary-600 text-xs" aria-hidden="true"></i>
+        <span>New Arrivals Daily</span>
+      </div>
+    </div>
+
+    <!-- Right contact & auth actions -->
+    <div class="flex items-center gap-4">
+      <a href="tel:+18001234567"
+        class="flex items-center gap-1.5 text-text-body hover:text-primary-600 transition-colors">
+        <i class="fa-solid fa-phone text-xs" aria-hidden="true"></i>
+        <span>+1 (800) 123-4567</span>
+      </a>
+
+      <a href="mailto:support@freshcart.com"
+        class="flex items-center gap-1.5 text-text-body hover:text-primary-600 transition-colors">
+        <i class="fa-regular fa-envelope text-xs" aria-hidden="true"></i>
+        <span>support@freshcart.com</span>
+      </a>
+
+      <span class="h-3.5 w-px bg-border" aria-hidden="true"></span>
+
+      @if (isLogged()) {
+      <div class="flex items-center gap-4">
+        <a routerLink="/profile"
+          class="flex items-center gap-1.5 text-text-nav font-medium hover:text-primary-600 transition-colors">
+          <i class="fa-regular fa-user text-xs" aria-hidden="true"></i>
+          <span>{{ currentUser()?.name }}</span>
+        </a>
+
+        <button type="button" (click)="onSignOut()"
+          class="flex items-center gap-1.5 text-text-nav hover:text-red-600 transition-colors cursor-pointer">
+          <i class="fa-solid fa-right-from-bracket text-xs" aria-hidden="true"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+      } @else {
+      <div class="flex items-center gap-4">
+        <a routerLink="/login" class="flex items-center gap-1.5 text-text-nav hover:text-primary-600 transition-colors">
+          <i class="fa-regular fa-user text-xs" aria-hidden="true"></i>
+          <span>Sign In</span>
+        </a>
+
+        <a routerLink="/register"
+          class="flex items-center gap-1.5 text-text-nav hover:text-primary-600 transition-colors">
+          <i class="fa-solid fa-user-plus text-xs" aria-hidden="true"></i>
+          <span>Sign Up</span>
+        </a>
+      </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Navbar -->
+<nav class="bg-surface z-50 sticky top-0 border-b border-b-border shadow-(--shadow-navbar) w-full py-3 px-6"
+  aria-label="Main navigation">
+  <div class="max-w-7xl mx-auto flex items-center justify-between gap-6">
+    <!-- Logo -->
+    <a routerLink="/" class="shrink-0 flex items-center" aria-label="FreshCart Home">
+      <img src="/assets/fresh-logo.svg" alt="FreshCart Logo" class="h-9 w-auto object-contain" />
+    </a>
+
+    <!-- Search Form -->
+    <form [formGroup]="searchForm" (ngSubmit)="onSearchSubmit()" role="search" class="flex-1 max-w-xl hidden lg:block">
+      <div
+        class="h-11 w-full flex items-center rounded-full bg-surface-input border border-border pl-4 pr-1 focus-within:border-primary-600 transition-colors">
+        <input type="search" formControlName="q" placeholder="Search for products, brands and more..."
+          aria-label="Search for products, brands and more"
+          class="w-full bg-transparent text-text-body placeholder:text-text-subtle border-0 focus:outline-none" />
+
+        <button type="submit" aria-label="Search"
+          class="shrink-0 h-9 w-9 rounded-full bg-primary-600 hover:bg-primary-700 text-surface flex items-center justify-center transition-colors cursor-pointer">
+          <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
+        </button>
+      </div>
+    </form>
+
+    <!-- Navigation Links -->
+    <ul class="hidden lg:flex items-center gap-5 font-medium text-text-nav shrink-0">
+      <li>
+        <a routerLink="/" routerLinkActive="text-primary-600" [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page" class="hover:text-primary-600 transition-colors whitespace-nowrap">
+          Home
+        </a>
+      </li>
+      <li>
+        <a routerLink="/shop" [class.text-primary-600]="isShopActive()"
+          [attr.aria-current]="isShopActive() ? 'page' : null"
+          class="hover:text-primary-600 transition-colors whitespace-nowrap">
+          Shop
+        </a>
+      </li>
+      <li #categoriesContainer class="relative" (mouseenter)="openCategories()"
+        (mouseleave)="scheduleCloseCategories()">
+        <!-- Categories Dropdown -->
+        <button type="button" (click)="toggleCategories()" [attr.aria-expanded]="categoriesOpen()" aria-haspopup="menu"
+          [class.text-primary-600]="isCategoriesActive() || categoriesOpen()"
+          class="flex items-center gap-1 py-2 hover:text-primary-600 font-medium transition-colors cursor-pointer">
+          <span>Categories</span>
+          <i class="fa-solid fa-chevron-down text-lg transition-transform duration-200"
+            [class.rotate-180]="categoriesOpen()" aria-hidden="true"></i>
+        </button>
+
+        <!-- Dropdown Menu -->
+        @if (categoriesOpen()) {
+        <div role="menu" class="absolute top-full left-0 z-50 pt-2 w-60">
+          <div class="rounded-2xl bg-white py-3 shadow-lg border border-border">
+            <ul class="flex flex-col text-text-nav">
+              <li>
+                <a routerLink="/categories" role="menuitem" (click)="closeMenus()"
+                  routerLinkActive="text-primary-600 bg-primary-50" [routerLinkActiveOptions]="{ exact: true }"
+                  ariaCurrentWhenActive="page"
+                  class="block px-5 py-3 text-base hover:bg-primary-50 hover:text-primary-600 transition-colors">
+                  All Categories
+                </a>
+              </li>
+
+              @for (category of categories().slice(0, 4); track category._id) {
+              <li>
+                <a routerLink="/shop" [queryParams]="{slug: category.slug, category: category._id}" role="menuitem"
+                  (click)="closeMenus()" routerLinkActive="text-primary-600 bg-primary-50"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  class="block px-5 py-3 text-base hover:bg-primary-50 hover:text-primary-600 transition-colors">
+                  {{ category.name }}
+                </a>
+              </li>
+              }
+            </ul>
+          </div>
+        </div>
+        }
+      </li>
+      <li>
+        <a routerLink="/brands" routerLinkActive="text-primary-600" ariaCurrentWhenActive="page"
+          class="hover:text-primary-600 transition-colors whitespace-nowrap">
+          Brands
+        </a>
+      </li>
+    </ul>
+
+    <!-- Support 24/7 Help -->
+    <a routerLink="/contact" class="shrink-0 hidden lg:flex items-center gap-2.5 group" aria-label="Support 24/7 Help">
+      <span
+        class="h-10 w-10 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center group-hover:bg-primary-100 transition-colors">
+        <i class="fa-solid fa-headset text-sm" aria-hidden="true"></i>
+      </span>
+
+      <span class="flex flex-col text-xs leading-tight">
+        <span class="text-text-muted">
+          Support
+        </span>
+        <span class="font-semibold text-dark group-hover:text-primary-600 transition-colors">
+          24/7 Help
+        </span>
+      </span>
+    </a>
+
+    <!-- Vertical Divider -->
+    <span class="shrink-0 h-7 w-px bg-border hidden lg:block" aria-hidden="true"></span>
+
+    <!-- Wishlist & Cart -->
+    <div class="flex items-center gap-2">
+      <div class="shrink-0 flex items-center gap-1 text-text-body">
+        <a routerLink="/wishlist" routerLinkActive="text-primary-600 bg-primary-50" ariaCurrentWhenActive="page"
+          aria-label="Wishlist"
+          class="relative inline-flex items-center justify-center hover:text-primary-600 rounded-full hover:bg-border-soft p-2.5 transition-colors">
+          <i class="fa-regular fa-heart text-lg" aria-hidden="true"></i>
+          @if (wishlistCount() > 0) {
+          <span
+            class="absolute text-2xs top-0 right-0 h-5 min-w-5 px-1.5 rounded-full bg-danger text-surface font-semibold flex items-center justify-center leading-none border border-surface">
+            {{ wishlistCount() }}
+          </span>
+          }
+        </a>
+
+        <a routerLink="/cart" routerLinkActive="text-primary-600 bg-primary-50" ariaCurrentWhenActive="page"
+          aria-label="Shopping Cart"
+          class="relative inline-flex items-center justify-center hover:text-primary-600 rounded-full hover:bg-border-soft p-2.5 transition-colors">
+          <i class="fa-solid fa-cart-shopping text-lg" aria-hidden="true"></i>
+          @if (cartCount() > 0) {
+          <span
+            class="absolute text-2xs top-0 right-0 h-5 min-w-5 px-1.5 rounded-full bg-primary-600 text-surface font-semibold flex items-center justify-center leading-none border border-surface">
+            {{ cartCount() }}
+          </span>
+          }
+        </a>
+      </div>
+
+      <!-- Auth Action -->
+      @if (isLogged()) {
+
+      <!-- Profile Dropdown -->
+      <div #profileContainer class="relative group" [class.open]="profileOpen()">
+        <button (click)="toggleProfile()" type="button" aria-label="User Profile Menu"
+          class="shrink-0 hidden lg:inline-flex items-center justify-center w-10 h-10 rounded-full text-text-body hover:text-primary-600 hover:bg-primary-50 transition-colors cursor-pointer">
+          <i class="fa-regular fa-circle-user text-xl" aria-hidden="true"></i>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div
+          class="hidden group-[.open]:block absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl bg-surface shadow-xl border border-border overflow-hidden">
+          <!-- Header: User Info -->
+          <div class="flex items-center gap-3.5 px-5 py-4 border-b border-border">
+            <div
+              class="flex items-center justify-center w-12 h-12 rounded-full bg-primary-100/80 text-primary-600 shrink-0">
+              <i class="fa-regular fa-circle-user text-xl" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-base font-semibold text-slate-900 truncate">{{currentUser()?.name}}</p>
+              <p class="text-sm text-gray-400 truncate">{{currentUser()?.email}}</p>
+            </div>
+          </div>
+
+          <!-- Links -->
+          <ul class="py-2 text-text-nav">
+            <li>
+              <a routerLink="/profile" (click)="closeMenus()" routerLinkActive="text-primary-600 bg-primary-50"
+                [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"
+                class="flex items-center gap-3.5 px-5 py-2.5 text-base hover:bg-gray-50 hover:text-primary-600 transition-colors">
+                <i class="fa-regular fa-circle-user w-5 text-center text-gray-400" aria-hidden="true"></i>
+                <span>My Profile</span>
+              </a>
+            </li>
+
+            <li>
+              <a routerLink="/allorders" (click)="closeMenus()" routerLinkActive="text-primary-600 bg-primary-50"
+                ariaCurrentWhenActive="page"
+                class="flex items-center gap-3.5 px-5 py-2.5 text-base hover:bg-gray-50 hover:text-primary-600 transition-colors">
+                <i class="fa-solid fa-box-open w-5 text-center text-gray-400" aria-hidden="true"></i>
+                <span>My Orders</span>
+              </a>
+            </li>
+
+            <li>
+              <a routerLink="/wishlist" (click)="closeMenus()" routerLinkActive="text-primary-600 bg-primary-50"
+                ariaCurrentWhenActive="page"
+                class="flex items-center gap-3.5 px-5 py-2.5 text-base hover:bg-gray-50 hover:text-primary-600 transition-colors">
+                <i class="fa-regular fa-heart w-5 text-center text-gray-400" aria-hidden="true"></i>
+                <span>My Wishlist</span>
+              </a>
+            </li>
+
+            <li>
+              <a routerLink="/profile/addresses" (click)="closeMenus()"
+                routerLinkActive="text-primary-600 bg-primary-50" ariaCurrentWhenActive="page"
+                class="flex items-center gap-3.5 px-5 py-2.5 text-base hover:bg-gray-50 hover:text-primary-600 transition-colors">
+                <i class="fa-regular fa-address-book w-5 text-center text-gray-400" aria-hidden="true"></i>
+                <span>Addresses</span>
+              </a>
+            </li>
+
+            <li>
+              <a routerLink="/profile/settings" (click)="closeMenus()" routerLinkActive="text-primary-600 bg-primary-50"
+                ariaCurrentWhenActive="page"
+                class="flex items-center gap-3.5 px-5 py-2.5 text-base hover:bg-gray-50 hover:text-primary-600 transition-colors">
+                <i class="fa-solid fa-gear w-5 text-center text-gray-400" aria-hidden="true"></i>
+                <span>Settings</span>
+              </a>
+            </li>
+          </ul>
+
+          <!-- Sign Out -->
+          <div class="border-t border-border py-2">
+            <button type="button" (click)="onSignOut()"
+              class="flex w-full items-center gap-3.5 px-5 py-2.5 text-base font-medium text-red-500 hover:bg-red-50 transition-colors cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      } @else {
+      <a routerLink="/login"
+        class="shrink-0 hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-600 hover:bg-primary-700 text-surface font-medium transition-colors whitespace-nowrap">
+        <i class="fa-regular fa-user" aria-hidden="true"></i>
+        <span>Sign In</span>
+      </a>
+      }
+
+      <!-- Green Burger Button -->
+      <button (click)="toggleMobileMenu()" type="button" aria-label="Open navigation menu"
+        class="shrink-0 h-10 w-10 rounded-xl bg-primary-600 hover:bg-primary-700 text-surface flex lg:hidden items-center justify-center transition-colors cursor-pointer">
+        <i class="fa-solid fa-bars text-base" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+@if (mobileMenuOpen()) {
+<!-- Backdrop / Overlay (hidden on lg and above) -->
+<div class="drawer-backdrop lg:hidden fixed inset-0 bg-black/50 z-50 transition-opacity duration-300 opacity-100"
+  [class.open]="mobileMenuOpen()" (click)="toggleMobileMenu()" aria-hidden="true">
+</div>
+
+<!-- Slide-over Drawer Panel (hidden on lg and above) -->
+<aside
+  class="drawer-panel lg:hidden fixed top-0 right-0 z-50 h-screen w-80 max-w-[85vw] bg-surface border-r border-border shadow-dropdown flex flex-col justify-between overflow-y-auto"
+  [class.open]="mobileMenuOpen()" aria-label="Mobile navigation drawer">
+  <div>
+    <!-- Top Header: Logo + Close (X) Button -->
+    <div class="flex items-center justify-between px-5 py-4 border-b border-border-soft">
+      <a routerLink="/" (click)="toggleMobileMenu()" class="flex items-center shrink-0" aria-label="FreshCart Home">
+        <img src="/assets/fresh-logo.svg" alt="FreshCart Logo" class="h-9 w-auto object-contain" />
+      </a>
+
+      <button type="button" (click)="toggleMobileMenu()" aria-label="Close menu"
+        class="h-10 w-10 rounded-full bg-border-soft text-text-body hover:text-dark flex items-center justify-center transition-colors cursor-pointer">
+        <i class="fa-solid fa-xmark text-base" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- Search Form (/search?q=...) -->
+    <form [formGroup]="searchForm" (ngSubmit)="onSearchSubmit()" role="search"
+      class="px-5 py-4 border-b border-border-soft">
+      <div
+        class="h-11 w-full flex items-center rounded-full bg-surface-input border border-border pl-3.5 pr-1 focus-within:border-primary-600 transition-colors">
+        <input type="search" formControlName="q" placeholder="Search products..." aria-label="Search products"
+          class="w-full bg-transparent text-sm text-text-body placeholder:text-text-subtle border-0 outline-none focus:outline-none focus:ring-0" />
+
+        <button type="submit" aria-label="Search"
+          class="shrink-0 h-9 w-9 rounded-lg bg-primary-600 hover:bg-primary-700 text-surface flex items-center justify-center transition-colors cursor-pointer">
+          <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
+        </button>
+      </div>
+    </form>
+
+    <!-- Primary Links: Home, Products, Categories (/categories), Brands -->
+    <nav aria-label="Drawer navigation" class="px-5 py-4 border-b border-border-soft">
+      <ul class="flex flex-col gap-6 text-lg font-medium text-text-nav">
+        <li>
+          <a routerLink="/" routerLinkActive="text-primary-600 font-semibold"
+            [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="toggleMobileMenu()"
+            class="block hover:text-primary-600 transition-colors">
+            Home
+          </a>
+        </li>
+        <li>
+          <a routerLink="/shop" [class.text-primary-600]="isShopActive()" [class.font-semibold]="isShopActive()"
+            [attr.aria-current]="isShopActive() ? 'page' : null" (click)="toggleMobileMenu()"
+            class="block hover:text-primary-600 transition-colors">
+            Shop
+          </a>
+        </li>
+        <li>
+          <a routerLink="/categories" [class.text-primary-600]="isCategoriesActive()"
+            [class.font-semibold]="isCategoriesActive()" [attr.aria-current]="isCategoriesActive() ? 'page' : null"
+            (click)="toggleMobileMenu()" class="block hover:text-primary-600 transition-colors">
+            Categories
+          </a>
+        </li>
+        <li>
+          <a routerLink="/brands" routerLinkActive="text-primary-600 font-semibold" ariaCurrentWhenActive="page"
+            (click)="toggleMobileMenu()" class="block hover:text-primary-600 transition-colors">
+            Brands
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Wishlist & Cart Rows with Badges -->
+    <div class="px-5 py-4 border-b border-border-soft flex flex-col gap-4">
+      <a routerLink="/wishlist" (click)="toggleMobileMenu()" class="flex items-center justify-between group">
+        <span
+          class="flex items-center gap-3 text-base font-medium text-text-nav group-hover:text-primary-600 transition-colors">
+          <span class="h-9 w-9 rounded-full bg-red-50 text-danger flex items-center justify-center">
+            <i class="fa-regular fa-heart text-base" aria-hidden="true"></i>
+          </span>
+          <span>Wishlist</span>
+        </span>
+
+        @if (wishlistCount() > 0) {
+        <span
+          class="h-6 min-w-6 px-2 rounded-full bg-danger text-surface text-xs font-semibold flex items-center justify-center">
+          {{ wishlistCount() }}
+        </span>
+        }
+      </a>
+
+      <a routerLink="/cart" (click)="toggleMobileMenu()" class="flex items-center justify-between group">
+        <span
+          class="flex items-center gap-3 text-base font-medium text-text-nav group-hover:text-primary-600 transition-colors">
+          <span class="h-9 w-9 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center">
+            <i class="fa-solid fa-cart-shopping text-base" aria-hidden="true"></i>
+          </span>
+          <span>Cart</span>
+        </span>
+
+        @if (cartCount() > 0) {
+        <span
+          class="h-6 min-w-6 px-2 rounded-full bg-primary-600 text-surface text-xs font-semibold flex items-center justify-center">
+          {{ cartCount() }}
+        </span>
+        }
+      </a>
+    </div>
+
+    <!-- Account Section (@if logged in vs logged out) -->
+    <div class="px-5 py-4">
+      @if (isLogged()) {
+      <div class="flex flex-col gap-4">
+        <a routerLink="/profile"
+          class="flex items-center gap-3 text-base font-medium text-text-nav rounded-xl hover:bg-primary-50 p-2">
+          <span class="h-9 w-9 rounded-full bg-border-soft text-text-muted flex items-center justify-center">
+            <i class="fa-regular fa-user text-base" aria-hidden="true"></i>
+          </span>
+          <span>{{ currentUser()?.name }}</span>
+        </a>
+
+        <button type="button" (click)="onSignOut()"
+          class="flex items-center gap-3 text-base font-medium text-danger hover:opacity-85 rounded-xl hover:bg-red-50 p-2 transition-all cursor-pointer text-left">
+          <span class="h-9 w-9 rounded-full bg-red-50 text-danger flex items-center justify-center">
+            <i class="fa-solid fa-right-from-bracket text-base" aria-hidden="true"></i>
+          </span>
+          <span>Sign Out</span>
+        </button>
+      </div>
+      } @else {
+      <div class="grid grid-cols-2 gap-3">
+        <a routerLink="/login" (click)="toggleMobileMenu()"
+          class="py-2.5 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-surface text-base font-semibold text-center transition-colors">
+          Sign In
+        </a>
+
+        <a routerLink="/register" (click)="toggleMobileMenu()"
+          class="py-2.5 px-4 rounded-xl bg-surface border-2 border-primary-600 text-primary-600 hover:bg-primary-50 text-base font-semibold text-center transition-colors">
+          Sign Up
+        </a>
+      </div>
+      }
+    </div>
+  </div>
+
+  <!-- Need Help Card -->
+  <div class="p-5">
+    <a routerLink="/contact" (click)="toggleMobileMenu()"
+      class="flex items-center gap-3 p-3.5 rounded-2xl bg-border-soft border border-border-soft hover:bg-primary-50 transition-colors">
+      <span class="h-10 w-10 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-headset text-base" aria-hidden="true"></i>
+      </span>
+
+      <span class="flex flex-col leading-snug">
+        <span class="text-sm font-semibold text-dark">Need Help?</span>
+        <span class="text-sm font-medium text-primary-600">Contact Support</span>
+      </span>
+    </a>
+  </div>
+</aside>
+}

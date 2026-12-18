@@ -1,0 +1,91 @@
+<section>
+  <div class="container py-10 px-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <app-section-title title="Shop By" highlight="Category" />
+
+      <a routerLink="/categories"
+        class="flex items-center gap-2 font-medium text-primary-600 transition hover:text-primary-700">
+        View All Categories
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="mt-10 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+      @for (category of allCategories(); track category._id) {
+      <a class="bg-surface rounded-lg p-4 text-center shadow-xs hover:shadow-md transition cursor-pointer"
+        [routerLink]="['/categories', category.slug, category._id]">
+        <div class="h-20 w-20 overflow-hidden rounded-full flex items-center justify-center mx-auto mb-3">
+          <img [src]="category.image" [alt]="category.name" class="w-full h-full object-cover">
+        </div>
+        <h3 class="font-medium text-text-heading">{{ category.name }}</h3>
+      </a>
+      }
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4 pt-8 font-sans bg-surface-input">
+      <div
+        class="relative overflow-hidden rounded-2xl bg-linear-to-br from-emerald-500 to-emerald-700 p-8 text-surface shadow-lg">
+        <div class="absolute right-0 top-0 size-40 -translate-y-1/2 translate-x-1/2 rounded-full bg-surface/10"></div>
+        <div class="absolute bottom-0 left-0 size-32 translate-y-1/2 -translate-x-1/2 rounded-full bg-surface/10"></div>
+
+        <div class="relative z-10 flex flex-col h-full">
+          <div
+            class="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface/20 px-3 py-1 text-sm font-medium mb-4 backdrop-blur-sm">
+            🔥 Deal of the Day
+          </div>
+
+          <h2 class="text-3xl font-bold mb-2 tracking-tight">Fresh Organic Fruits</h2>
+          <p class="text-surface/90 text-sm mb-6">Get up to 40% off on selected organic fruits</p>
+
+          <div class="flex items-center gap-3 mb-8">
+            <span class="text-3xl font-extrabold tracking-tight">40% OFF</span>
+            <span class="text-sm text-surface/90 mt-1">
+              Use code: <span class="font-bold text-surface tracking-wide">ORGANIC40</span>
+            </span>
+          </div>
+
+          <div class="mt-auto">
+            <a routerLink="/shop"
+              class="inline-flex items-center gap-2 rounded-full bg-surface px-5 py-2.5 text-sm font-bold text-primary-700 transition hover:bg-primary-50 shadow-xs">
+              Shop Now
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="relative overflow-hidden rounded-2xl bg-linear-to-br from-orange-400 to-rose-500 p-8 text-surface shadow-lg">
+        <div class="absolute right-0 top-0 size-40 -translate-y-1/2 translate-x-1/2 rounded-full bg-surface/10"></div>
+        <div class="absolute bottom-0 left-0 size-32 translate-y-1/2 -translate-x-1/2 rounded-full bg-surface/10"></div>
+
+        <div class="relative z-10 flex flex-col h-full">
+          <div
+            class="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface/20 px-3 py-1 text-sm font-medium mb-4 backdrop-blur-sm">
+            ✨ New Arrivals
+          </div>
+
+          <h2 class="text-3xl font-bold mb-2 tracking-tight">Exotic Vegetables</h2>
+          <p class="text-surface/90 text-sm mb-6">
+            Discover our latest collection of premium vegetables
+          </p>
+
+          <div class="flex items-center gap-3 mb-8">
+            <span class="text-3xl font-extrabold tracking-tight">25% OFF</span>
+            <span class="text-sm text-surface/90 mt-1">
+              Use code: <span class="font-bold text-surface tracking-wide">FRESH25</span>
+            </span>
+          </div>
+
+          <div class="mt-auto">
+            <a routerLink="/search"
+              class="inline-flex items-center gap-2 rounded-full bg-surface px-5 py-2.5 text-sm font-bold text-[#f25c4e] transition hover:bg-surface-input shadow-xs">
+              Explore Now
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
