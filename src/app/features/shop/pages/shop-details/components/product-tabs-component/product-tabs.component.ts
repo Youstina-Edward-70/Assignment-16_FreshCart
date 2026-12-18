@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DecimalPipe, TitleCasePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../../../../core/services/toast.service';
 import { Product, Review } from '../../../../../../core/models/product.interface';
 import { ShopService } from '../../../../../../core/services/shop.service';
 import { AuthService } from '../../../../../auth/services/auth.service';
@@ -20,7 +20,7 @@ type TabKey = 'details' | 'reviews' | 'shipping';
 export class ProductTabsComponent {
   private readonly shopService = inject(ShopService);
   private readonly authService = inject(AuthService);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
 
@@ -102,7 +102,7 @@ export class ProductTabsComponent {
 
   openCreateReview(): void {
     if (!this.authService.isLogged()) {
-      this.toastr.info('Please sign in to write a review.');
+      this.toast.info('Please sign in to write a review.');
       this.router.navigate(['/login'], {
         queryParams: { redirect: this.router.url },
       });
@@ -172,7 +172,7 @@ export class ProductTabsComponent {
       next: (res) => {
         this.isSubmittingReview.set(false);
         if (res?.status === 'success' || res?.data) {
-          this.toastr.success(
+          this.toast.success(
             reviewId ? 'Review updated successfully!' : 'Review added successfully!'
           );
           this.resetFormState();
@@ -218,7 +218,7 @@ export class ProductTabsComponent {
         this.shopService.deleteReview(reviewId).subscribe({
           next: (res) => {
             if (res?.status === 'success' || !res?.message) {
-              this.toastr.success('Review deleted successfully!');
+              this.toast.success('Review deleted successfully!');
               if (this.editingReviewId() === reviewId) {
                 this.resetFormState();
               }

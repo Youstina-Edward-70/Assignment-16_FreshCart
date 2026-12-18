@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { inject, PLATFORM_ID, Service, signal } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../core/services/toast.service';
 import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 import { Product } from '../../../core/models/product.interface';
 import { ShopService } from '../../../core/services/shop.service';
@@ -19,7 +19,7 @@ export class CartService {
   private readonly httpClient = inject(HttpClient);
   private readonly authService = inject(AuthService);
   private readonly shopService = inject(ShopService);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
@@ -231,15 +231,15 @@ export class CartService {
         return this.getLoggedUserCart().pipe(
           tap(() => {
             if (failedCount > 0 && successCount > 0) {
-              this.toastr.warning(
+              this.toast.warning(
                 `Synced ${successCount} cart item(s), while ${failedCount} item(s) could not be added.`
               );
             } else if (failedCount > 0 && successCount === 0) {
-              this.toastr.error(
+              this.toast.error(
                 'Could not sync your saved cart items. Please try adding them again.'
               );
             } else {
-              this.toastr.info('Cart updated successfully!');
+              this.toast.info('Cart updated successfully!');
             }
           }),
         );

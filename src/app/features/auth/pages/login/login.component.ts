@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, ɵInternalFormsSharedModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../../core/services/toast.service';
 import { CartService } from '../../../cart/services/cart.service';
 import { WishlistService } from '../../../wishlist/services/wishlist.service';
 
@@ -19,7 +19,7 @@ export class LoginComponent {
   private readonly wishlistService = inject(WishlistService);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
 
   eyeOpend = signal<boolean>(true);
 
@@ -43,7 +43,7 @@ export class LoginComponent {
                 rawReturnUrl && rawReturnUrl.startsWith('/') ? rawReturnUrl : '/';
 
               this.router.navigateByUrl(targetUrl);
-              this.toastr.success('Login successfully!');
+              this.toast.success('Login successfully!');
             }
             )
           }

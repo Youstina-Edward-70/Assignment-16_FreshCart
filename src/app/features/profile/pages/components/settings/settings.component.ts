@@ -2,7 +2,7 @@ import { AuthService } from './../../../../auth/services/auth.service';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthUser } from '../../../../auth/services/auth.service';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../../../core/services/toast.service';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -13,7 +13,7 @@ import { ToastrService } from 'ngx-toastr';
 export class SettingsComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly fb = inject(FormBuilder);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
 
   isSavingProfile = signal<boolean>(false);
   isChangingPassword = signal<boolean>(false);
@@ -97,7 +97,7 @@ export class SettingsComponent implements OnInit {
             localStorage.setItem('user', JSON.stringify(updatedUser));
           }
 
-          this.toastr.success('Profile updated successfully');
+          this.toast.success('Profile updated successfully');
         }
       },
       error: () => {
@@ -121,7 +121,7 @@ export class SettingsComponent implements OnInit {
     const rePassword = raw.rePassword ?? '';
 
     if (password !== rePassword) {
-      this.toastr.error('New password and confirm password do not match');
+      this.toast.error('New password and confirm password do not match');
       return;
     }
 
@@ -140,7 +140,7 @@ export class SettingsComponent implements OnInit {
               this.authService.setSession(res.token, this.authService.user());
             }
             this.passwordForm.reset();
-            this.toastr.success('Password changed successfully');
+            this.toast.success('Password changed successfully');
           }
         },
         error: () => {

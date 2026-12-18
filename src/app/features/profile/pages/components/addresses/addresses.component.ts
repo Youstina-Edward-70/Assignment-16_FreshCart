@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../../../core/services/toast.service';
 import { ProfileAddressService } from '../../../services/profile-address.service';
 import { Address } from '../../../models/address.interface';
 import Swal from 'sweetalert2';
@@ -14,7 +14,7 @@ import Swal from 'sweetalert2';
 export class AddressesComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly addressService = inject(ProfileAddressService);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
 
   addresses = signal<Address[]>([]);
   isLoadingAddresses = signal<boolean>(true);
@@ -108,7 +108,7 @@ export class AddressesComponent implements OnInit {
         next: (res) => {
           this.isSavingAddress.set(false);
           if (res?.status === 'success') {
-            this.toastr.success('Address added successfully');
+            this.toast.success('Address added successfully');
             this.closeAddressModal();
             if (Array.isArray(res?.data)) {
               this.addresses.set(res.data);
@@ -138,7 +138,7 @@ export class AddressesComponent implements OnInit {
         next: (res) => {
           this.isSavingAddress.set(false);
           if (res?.status === 'success') {
-            this.toastr.success('Address updated successfully');
+            this.toast.success('Address updated successfully');
             this.closeAddressModal();
 
             const updatedAddr: Address | undefined = res?.data;
@@ -184,7 +184,7 @@ export class AddressesComponent implements OnInit {
         this.addressService.removeSpecificAddress(address._id).subscribe({
           next: (res) => {
             if (res?.status === 'success') {
-              this.toastr.success('Address deleted');
+              this.toast.success('Address deleted');
               if (Array.isArray(res?.data)) {
                 this.addresses.set(res.data);
               } else {

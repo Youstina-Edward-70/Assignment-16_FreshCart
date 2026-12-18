@@ -5,7 +5,7 @@ import { ShopService } from '../../../../core/services/shop.service';
 import { RatingStarsComponent } from '../../../home/components/product-section/components/rating-stars/rating-stars.component';
 import { CartService } from '../../../cart/services/cart.service';
 import { WishlistService } from '../../../wishlist/services/wishlist.service';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../../core/services/toast.service';
 import { concatMap, of } from 'rxjs';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ProductTabsComponent } from './components/product-tabs-component/product-tabs.component';
@@ -22,7 +22,7 @@ export class ShopDetailsComponent implements OnInit {
   private readonly shopService = inject(ShopService);
   private readonly cartService = inject(CartService);
   private readonly wishlistService = inject(WishlistService);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
 
   id = input<string>();
   productDetails = signal<Product | null>(null);
@@ -114,7 +114,7 @@ export class ShopDetailsComponent implements OnInit {
         next: (res) => {
           this.isAddingToCart.set(false);
           if (res?.status === 'success') {
-            this.toastr.success(res.message || 'Cart updated successfully!');
+            this.toast.success(res.message || 'Cart updated successfully!');
           }
         },
         error: () => {
@@ -130,7 +130,7 @@ export class ShopDetailsComponent implements OnInit {
 
     request$.subscribe((res) => {
       if (res?.status === 'success') {
-        this.toastr.success(res.message);
+        this.toast.success(res.message);
       }
     });
   }

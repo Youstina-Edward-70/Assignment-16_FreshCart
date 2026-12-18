@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../../core/services/toast.service';
 import Swal from 'sweetalert2';
 import { AuthService } from '../../../auth/services/auth.service';
 import { Cart } from '../../models/cart.interface';
@@ -26,7 +26,7 @@ export class CartComponent implements OnInit {
   private readonly cartService = inject(CartService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
 
   cartDetails = signal<Cart>(EMPTY_CART);
   isLoggedIn = computed(() => this.authService.isLogged());
@@ -156,14 +156,14 @@ export class CartComponent implements OnInit {
       this.cartService.clearUserCart().subscribe((res) => {
         if (res?.message === 'success' || res?.status === 'success') {
           this.cartDetails.set(EMPTY_CART);
-          this.toastr.success('Cart cleared successfully!');
+          this.toast.success('Cart cleared successfully!');
         }
       });
     });
   }
 
   goToLoginForCheckout(): void {
-    this.toastr.info('Please sign in to complete your order.');
+    this.toast.info('Please sign in to complete your order.');
     this.router.navigate(['/login'], {
       queryParams: { redirect: this.router.url },
     });
@@ -176,7 +176,7 @@ export class CartComponent implements OnInit {
     }
 
     if (this.isEmpty()) {
-      this.toastr.error('Your cart is empty! Please add items to continue your payment process.');
+      this.toast.error('Your cart is empty! Please add items to continue your payment process.');
       this.router.navigate(['/shop']);
       return;
     }
@@ -184,7 +184,7 @@ export class CartComponent implements OnInit {
     if (this.cartDetails()._id) {
       this.router.navigate(['/checkout', this.cartDetails()._id]);
     } else {
-      this.toastr.error('Something went wrong! Please try again in a few minutes.');
+      this.toast.error('Something went wrong! Please try again in a few minutes.');
     }
   }
 }

@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { Router, RouterLink } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../../core/services/toast.service';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -14,7 +14,7 @@ export class RegisterComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
 
   eyeOpendPass = signal<boolean>(true);
   eyeOpendRePass = signal<boolean>(true);
@@ -38,7 +38,7 @@ export class RegisterComponent {
       this.authService.signUp(this.registerForm.value).subscribe(
         (res) => {
           if (res.message === 'success') {
-            this.toastr.success('Register successfully!');
+            this.toast.success('Register successfully!');
             this.router.navigate(['/login']);
           }
         }

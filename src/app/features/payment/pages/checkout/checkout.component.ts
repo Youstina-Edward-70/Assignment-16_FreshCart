@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CartService } from '../../../cart/services/cart.service';
 import { Router, RouterLink } from '@angular/router';
 import { Cart, ProductElement } from '../../../cart/models/cart.interface';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../../core/services/toast.service';
 import { ProfileAddressService } from '../../../profile/services/profile-address.service';
 import { Address } from '../../../profile/models/address.interface';
 
@@ -28,7 +28,7 @@ export class CheckoutComponent implements OnInit {
   private readonly cartService = inject(CartService);
   private readonly addressService = inject(ProfileAddressService);
   private readonly router = inject(Router);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
 
   id = input<string>();
 
@@ -153,7 +153,7 @@ export class CheckoutComponent implements OnInit {
 
     const cartId = this.id() || this.cartDetails()._id;
     if (!cartId) {
-      this.toastr.error('Cart ID is missing. Please return to your cart and try again.');
+      this.toast.error('Cart ID is missing. Please return to your cart and try again.');
       return;
     }
 
@@ -165,7 +165,7 @@ export class CheckoutComponent implements OnInit {
         next: (res) => {
           this.isSubmitting.set(false);
           if (res.status === 'success') {
-            this.toastr.success('Your cash order has been placed successfully!');
+            this.toast.success('Your cash order has been placed successfully!');
             this.router.navigate(['/allorders']);
           }
         },

@@ -2,7 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../../core/services/toast.service';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../auth/services/auth.service';
 import { CartService } from '../../../cart/services/cart.service';
@@ -19,7 +19,7 @@ export class WishlistComponent implements OnInit {
   private readonly wishlistService = inject(WishlistService);
   private readonly authService = inject(AuthService);
   private readonly cartService = inject(CartService);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
 
@@ -73,10 +73,7 @@ export class WishlistComponent implements OnInit {
       .subscribe({
         next: (res) => {
           if (res?.status === 'success') {
-            this.toastr.success(res.message, 'Fresh Cart', {
-              closeButton: true,
-              progressBar: true,
-            });
+            this.toast.success(res.message);
           }
         },
       });
@@ -91,10 +88,7 @@ export class WishlistComponent implements OnInit {
           if (typeof res.numOfCartItems === 'number') {
             this.cartService.cartCount.set(res.numOfCartItems);
           }
-          this.toastr.success(res.message, 'Fresh Cart', {
-            closeButton: true,
-            progressBar: true,
-          });
+          this.toast.success(res.message);
         }
       });
   }

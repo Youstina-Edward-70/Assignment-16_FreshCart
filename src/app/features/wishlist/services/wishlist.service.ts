@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, PLATFORM_ID, Service, signal } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../core/services/toast.service';
 import {
   catchError,
   finalize,
@@ -23,7 +23,7 @@ export class WishlistService {
   private readonly httpClient = inject(HttpClient);
   private readonly authService = inject(AuthService);
   private readonly shopService = inject(ShopService);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);
 
   private readonly guestWishlistKey = 'guest_wishlist_ids';
@@ -282,17 +282,15 @@ export class WishlistService {
         return this.getLoggedUserWishlist().pipe(
           tap(() => {
             if (failedCount > 0 && successCount > 0) {
-              this.toastr.warning(
-                `Synced ${successCount} wishlist item(s), while ${failedCount} item(s) could not be added.`,
-                'Fresh Cart',
+              this.toast.warning(
+                `Synced ${successCount} wishlist item(s), while ${failedCount} item(s) could not be added.`
               );
             } else if (failedCount > 0 && successCount === 0) {
-              this.toastr.error(
-                'Could not sync your saved wishlist items. Please try adding them again.',
-                'Fresh Cart',
+              this.toast.error(
+                'Could not sync your saved wishlist items. Please try adding them again.'
               );
             } else {
-              this.toastr.info('Wishlist updated successfully!', 'Fresh Cart');
+              this.toast.info('Wishlist updated successfully!');
             }
           }),
         );

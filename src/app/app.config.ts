@@ -3,7 +3,6 @@ import { provideRouter, withComponentInputBinding, withHashLocation, withInMemor
 import { routes } from './app.routes';
 import { provideClientHydration } from '@angular/platform-browser';
 import { NgxSpinnerModule } from 'ngx-spinner';
-import { provideToastr } from 'ngx-toastr';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { loadingInterceptor } from './core/interceptors/loading-interceptor';
 import { errorInterceptor } from './core/interceptors/error-interceptor';
@@ -20,7 +19,6 @@ export const appConfig: ApplicationConfig = {
     ),
     provideClientHydration(),
     provideHttpClient(withInterceptors([loadingInterceptor, errorInterceptor, headerInterceptor])),
-    provideToastr(),
     importProvidersFrom(NgxSpinnerModule)
   ]
 };

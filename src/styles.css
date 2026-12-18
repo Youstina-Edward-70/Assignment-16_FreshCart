@@ -3,7 +3,8 @@
 @plugin "flowbite/plugin";
 @source "../node_modules/flowbite";
 @import 'tailwindcss';
-@import 'ngx-toastr/toastr';
+@import "toastify-js/src/toastify.css";
+
 
 @import './styles/fonts.css';
 @import './styles/theme.css';

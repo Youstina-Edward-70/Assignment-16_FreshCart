@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../core/services/toast.service';
 import { Product } from '../../../core/models/product.interface';
 import { CartService } from '../../../features/cart/services/cart.service';
 import { RatingStarsComponent } from '../../../features/home/components/product-section/components/rating-stars/rating-stars.component';
@@ -16,7 +16,7 @@ import { WishlistService } from '../../../features/wishlist/services/wishlist.se
 export class ProductCardComponent {
   private readonly cartService = inject(CartService);
   private readonly wishlistService = inject(WishlistService);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
 
   product = input.required<Product>();
   viewMode = input<'grid' | 'list'>('grid');
@@ -40,7 +40,7 @@ export class ProductCardComponent {
   addProductToCart(productId: string): void {
     this.cartService.addProductToCart(productId).subscribe((res) => {
       if (res.status === 'success') {
-        this.toastr.success(res.message);
+        this.toast.success(res.message);
       }
     });
   }
@@ -57,7 +57,7 @@ export class ProductCardComponent {
     request$.subscribe({
       next: (res) => {
         if (res?.status === 'success') {
-          this.toastr.success(res.message);
+          this.toast.success(res.message);
         }
       },
     });

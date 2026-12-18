@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../../../core/services/toast.service';
 
 @Component({
   imports: [RouterLink, ReactiveFormsModule],
@@ -13,7 +13,7 @@ import { ToastrService } from 'ngx-toastr';
 export class ForgetPasswordComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
 
   eyeOpend = signal<boolean>(true);
   step = signal<1 | 2 | 3>(1);
@@ -32,7 +32,7 @@ export class ForgetPasswordComponent {
       this.authService.forgotPasswords(data).subscribe(
         (res) => {
           if (res.statusMsg === 'success') {
-            this.toastr.success(res.message);
+            this.toast.success(res.message);
             this.step.set(2);
           }
         }
@@ -53,7 +53,7 @@ export class ForgetPasswordComponent {
       this.authService.verifyResetCode(data).subscribe(
         (res) => {
           if (res.status === 'Success') {
-            this.toastr.success('Code verified!');
+            this.toast.success('Code verified!');
             this.step.set(3);
           }
         }
@@ -74,7 +74,7 @@ export class ForgetPasswordComponent {
 
       this.authService.resetPassword(data).subscribe(
         (res) => {
-          this.toastr.success('Password reset successfully!');
+          this.toast.success('Password reset successfully!');
           localStorage.setItem('token', res.token);
           this.router.navigate(['/']);
         }
